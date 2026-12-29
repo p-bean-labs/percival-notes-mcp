@@ -1,6 +1,6 @@
 # Notes — Qualificar o vault local e a primeira entrada de catálogo
 
-**Data** 2026-12-28 · **Estado** planejado · **Primeiro alvo** Linux x86-64
+**Data** 2026-12-28 · **Revisão** 2026-12-29 · **Estado** planejado · **Primeiro alvo** Linux x86-64
 
 Uma instalação limpa do Percival inicia o Notes com um vault vazio, dedicado
 e pronto para uso. Um usuário pode depois selecionar seu próprio vault. Notes
@@ -17,7 +17,7 @@ Concluir o perfil, publicar a imagem autorizada, homologar o pull por digest em
 uma receita Docker independente e entregar a ficha e os metadados candidatos
 à fase 1 do Plano 18. A etapa 3.2 é a entrega de origem. A integração pelo
 gestor e pelo instalador usa a imagem já entregue. A qualificação e promoção da
-loja, na etapa 3.3, ocorrem quando a prova de catálogo estiver disponível.
+loja, na etapa 3.3, seguem os Planos 3 e 4 da IaC e uma decisão separada de Bill.
 
 ## Ponto de partida
 
@@ -71,32 +71,47 @@ O índice tem manifesto em `0.1.5` e ainda precisa de `server.json`.
 
 ## Publicação da imagem no Docker Hub
 
-- [ ] **2.1 · Preparar a candidata.** Confirmar a identidade canônica do GitHub e o
-  repositório público oficial no Docker Hub antes de fixar os labels OCI e o workflow.
-  Definir a versão em `pyproject.toml` para o SHA limpo selecionado. Usar somente
-  `linux/amd64` no primeiro marco e registrar bases, lock, versão, revisão, plataforma
-  e licença. Normalizar a tag Git `vX.Y.Z` para a tag OCI `X.Y.Z`. Se uma tag já
-  publicada estiver associada a outros bytes, selecionar nova versão.
-- [ ] **2.2 · Qualificar em CI.** Reusar os jobs de teste/build existentes. Rodar
-  conformance MCP, scan de vulnerabilidades e segredos e gerar SBOM da candidata
-  exata. Registrar a versão do scanner e do banco, a identidade do artefato e a
-  disposição aplicável às descobertas. A CI de mudanças faz build local no runner.
-  O caminho de publicação usa a tag autorizada, workflow protegido e credencial
-  com escopo de push apenas para o destino aplicável no ambiente de release.
-- [ ] **2.3 · Publicar a candidata autorizada.** Promover a imagem qualificada pelo
-  workflow protegido. Vincular o artefato que passou nos gates ao manifesto OCI
-  efetivamente publicado. Registrar repositório, tag, digest publicado e, quando
-  aplicável, digest do manifesto da plataforma e image ID em campos próprios.
-  Reter a procedência do build conforme o workflow de release.
-  Se o pipeline reconstruir a imagem para a release, aplicar os gates aos bytes
-  dessa build. A decisão de Bill pode cobrir o lote e a promoção do índice.
-- [ ] **2.4 · Homologar o pull público.** Em Engine limpo, fazer pull anônimo pelo
-  digest e pela plataforma do produto, verificar labels e executar
-  `initialize`, `tools/list` e a prova de origem abaixo, com o perfil da
-  imagem aplicado diretamente no Engine. Reusar o resultado
-  no contrato de release e conservar os digests necessários para rollback.
-  Classificar erros de acesso/digest e repetir HTTP 429 com backoff limitado
-  sobre o mesmo pin. [Plano 3 da IaC](../../../positronic-bean-IaC/docs/plans/03-loja-mcp-docker-hub.md#3-publicar-no-docker-hub)
+Adotar o workflow compartilhado depois do piloto do AgentMail. A tag
+autorizada dispara o fluxo após a CI verde do SHA candidato. A publicação
+usa gates automatizados e dispensa environment por MCP, revisão manual e
+regras de proteção de `main`.
+[Padrão adotado no AgentMail](../../../percival-agentmail-mcp/docs/plans/2026-12-28-distribuicao-docker-hub-e-catalogo.md#padrão-para-os-mcps-oficiais)
+
+O AgentMail valida o workflow de publicação. Notes continua como
+primeiro piloto de instalação pela loja na IaC 03 e 04.
+
+- [ ] **2.1 · Preparar a candidata.** Confirmar a origem canônica
+  `p-bean-labs/percival-notes-mcp` e o destino público proposto
+  `docker.io/pbeanlabs/percival-notes-mcp`. Alinhar o remote e o
+  label OCI de origem antes de fixar o SHA. Usar `linux/amd64` e alinhar a
+  versão de `pyproject.toml`, tag Git `vX.Y.Z` e tag OCI `X.Y.Z`.
+  Se a tag Git ou OCI da versão já estiver ocupada, usar uma nova versão.
+- [ ] **2.2 · Adotar o workflow e qualificar o SHA.** Manter a CI deste MCP
+  como pré-requisito e chamar o workflow do AgentMail pelo SHA validado no
+  piloto. Passar o nome da imagem e os dois secrets declarados. Preparar
+  `scripts/docker-release-smoke.sh IMAGE VERSION` com leitura e persistência em vault sintético.
+  Conferir o contrato de build e evidência documentado no padrão compartilhado.
+  O operador habilita este repositório na lista de acesso aos secrets
+  `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` da organização `p-bean-labs`.
+  Os MCPs compartilham o token pessoal de amplo acesso usado pelo Percival.
+  A rotação atualiza o secret da organização e a sessão do host do Percival,
+  conforme o plano do AgentMail.
+- [ ] **2.3 · Publicar a candidata autorizada.** Com CI verde, secrets
+  disponíveis e tags Git e OCI livres, enviar a tag anotada para o SHA
+  exato. Usar tags OCI imutáveis. Se o destino não oferecer essa proteção,
+  aplicar a checagem de ausência e a serialização previstas no plano do
+  AgentMail antes de habilitar o push. O workflow testa a candidata,
+  gera SBOM e aplica os gates Trivy de vulnerabilidades e segredos antes
+  de enviar a mesma imagem. Registrar scanner, banco, imagem e achados.
+  Reconciliar o digest publicado com a tag no registry e guardar a
+  atestação, o digest do manifesto `linux/amd64` e o image ID.
+- [ ] **2.4 · Homologar o pull público.** Em Engine limpo, puxar anonimamente
+  pelo digest e plataforma, conferir o image ID e reusar o smoke sobre o
+  mesmo artefato. Completar a prova de origem abaixo com o perfil aplicado
+  diretamente no Engine e registrar a evidência. Para HTTP 429, repetir com
+  backoff limitado no mesmo digest. Se o push ocorreu e falhou uma etapa
+  posterior, registrar **publicada, homologação pendente** e recuperar
+  somente a evidência ou verificação afetada, sem novo push.
 
 ## Metadados reutilizados pelo instalador e pela futura loja
 
@@ -105,6 +120,8 @@ O índice tem manifesto em `0.1.5` e ainda precisa de `server.json`.
   `2025-12-11` e a extensão operacional `pblabs.app.yaml` 0.2. Conferir
   identidade MCP e de catálogo, publisher, licença, versão, transporte `stdio`,
   pacote `oci` com referência por digest, plataforma e parâmetros do perfil.
+  Manter os candidatos em `manifest-approved`, sem `approved_release`
+  e fora de `catalog.yaml` até a autorização de promoção.
   Na ficha, documentar efeitos das tools, mounts, rede, segredos por
   referência, atualização e restauração. Registrar somente compatibilidade exercitada.
 - [ ] **3.2 · Entregar a ficha de release ao Percival.** Registrar ID estável,
@@ -115,7 +132,8 @@ O índice tem manifesto em `0.1.5` e ainda precisa de `server.json`.
 - [ ] **3.3 · Qualificar e promover a entrada na loja.** Após a entrega de
   origem, provar a aquisição e a instalação pelo gestor com snapshot isolado
   e pinado, conforme os Planos 3 e 4 da IaC. Reusar as provas de runtime que
-  se aplicarem ao mesmo digest e perfil. A promoção registra a versão
+  se aplicarem ao mesmo digest e perfil. Mediante autorização específica
+  de Bill, a promoção registra a versão
   homologada em `review.status: approved` e `approved_release`, atualiza
   `catalog.yaml` e valida `catalog.py --check`, os hashes e a suíte do índice.
   Docker MCP Catalog e GitHub Pages são canais opcionais.
