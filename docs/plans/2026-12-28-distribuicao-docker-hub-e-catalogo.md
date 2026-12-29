@@ -1,14 +1,12 @@
-# Notes — Qualificar o vault local e a primeira entrada de catálogo
+# Notes — Qualificar o vault local e a imagem oficial
 
 **Data** 2026-12-28 · **Revisão** 2026-12-29 · **Estado** planejado · **Primeiro alvo** Linux x86-64
 
 Uma instalação limpa do Percival inicia o Notes com um vault vazio, dedicado
-e pronto para uso. Um usuário pode depois selecionar seu próprio vault. Notes
-é o piloto Percival do Plano 4 da IaC e a primeira entrada a disponibilizar no
-índice pelo Plano 3. O digest homologado abastece a loja e o instalador.
+e pronto para uso. Um usuário pode depois selecionar seu próprio vault.
+O instalador usa o digest homologado.
 [Plano 18 do Percival](../../../nanobot/docs/plans/18-2026-12-28-percival-runtime-mcps-incluidos.md) ·
 [Plano 20 do Percival](../../../nanobot/docs/plans/20-2026-12-28-percival-skill-configuracao-mcps.md) ·
-[Plano 4 da IaC](../../../positronic-bean-IaC/docs/plans/04-percival-mcp-agentico.md) ·
 [Estratégia PBLabs](../../../positronic-bean-IaC/docs/PBLabs_MCP_Distribution_Services_Strategy_v2.0.md)
 
 ## Ordem de entrega
@@ -16,8 +14,7 @@ e pronto para uso. Um usuário pode depois selecionar seu próprio vault. Notes
 Concluir o perfil, publicar a imagem autorizada, homologar o pull por digest em
 uma receita Docker independente e entregar a ficha e os metadados candidatos
 à fase 1 do Plano 18. A etapa 3.2 é a entrega de origem. A integração pelo
-gestor e pelo instalador usa a imagem já entregue. A qualificação e promoção da
-loja, na etapa 3.3, seguem os Planos 3 e 4 da IaC e uma decisão separada de Bill.
+gestor e pelo instalador usa a imagem já entregue. A qualificação e a promoção na loja ficam para o médio prazo, nos Planos 3 e 4 da IaC.
 
 ## Ponto de partida
 
@@ -77,9 +74,6 @@ usa gates automatizados e dispensa environment por MCP, revisão manual e
 regras de proteção de `main`.
 [Padrão adotado no AgentMail](../../../percival-agentmail-mcp/docs/plans/2026-12-28-distribuicao-docker-hub-e-catalogo.md#padrão-para-os-mcps-oficiais)
 
-O AgentMail valida o workflow de publicação. Notes continua como
-primeiro piloto de instalação pela loja na IaC 03 e 04.
-
 - [ ] **2.1 · Preparar a candidata.** Confirmar a origem canônica
   `p-bean-labs/percival-notes-mcp` e o destino público proposto
   `docker.io/pbeanlabs/percival-notes-mcp`. Alinhar o remote e o
@@ -113,15 +107,15 @@ primeiro piloto de instalação pela loja na IaC 03 e 04.
   posterior, registrar **publicada, homologação pendente** e recuperar
   somente a evidência ou verificação afetada, sem novo push.
 
-## Metadados reutilizados pelo instalador e pela futura loja
+## Metadados e ficha para a integração no Percival
 
 - [ ] **3.1 · Fechar os metadados de distribuição.** Reusar as entradas no
   `pblabs-mcp-index`, o schema externo de `server.json` pinado em
   `2025-12-11` e a extensão operacional `pblabs.app.yaml` 0.2. Conferir
-  identidade MCP e de catálogo, publisher, licença, versão, transporte `stdio`,
+  identidade MCP e ID estável do app, publisher, licença, versão, transporte `stdio`,
   pacote `oci` com referência por digest, plataforma e parâmetros do perfil.
   Manter os candidatos em `manifest-approved`, sem `approved_release`
-  e fora de `catalog.yaml` até a autorização de promoção.
+  e fora de `catalog.yaml` neste ciclo.
   Na ficha, documentar efeitos das tools, mounts, rede, segredos por
   referência, atualização e restauração. Registrar somente compatibilidade exercitada.
 - [ ] **3.2 · Entregar a ficha de release ao Percival.** Registrar ID estável,
@@ -129,14 +123,7 @@ primeiro piloto de instalação pela loja na IaC 03 e 04.
   etapa 2. Entregar à fase 1 do Plano 18 antes da refatoração do runtime e
   manter a referência para o Plano 19. O bundle atestado por `positronic-apps`
   fixa o digest do Docker Hub diretamente.
-- [ ] **3.3 · Qualificar e promover a entrada na loja.** Após a entrega de
-  origem, provar a aquisição e a instalação pelo gestor com snapshot isolado
-  e pinado, conforme os Planos 3 e 4 da IaC. Reusar as provas de runtime que
-  se aplicarem ao mesmo digest e perfil. Mediante autorização específica
-  de Bill, a promoção registra a versão
-  homologada em `review.status: approved` e `approved_release`, atualiza
-  `catalog.yaml` e valida `catalog.py --check`, os hashes e a suíte do índice.
-  Docker MCP Catalog e GitHub Pages são canais opcionais.
+
   [Contrato do app](../../../positronic-bean-IaC/docs/mcp-app-contract.md) ·
   [Índice PBLabs](../../../pblabs-mcp-index/README.md) ·
   [Distribuição do bundle](../../../positronic-apps/README.md) ·
@@ -148,12 +135,10 @@ primeiro piloto de instalação pela loja na IaC 03 e 04.
   desativada. Uma escrita sintética sobrevive à recriação e o vault de
   backup é restaurado em caminho isolado com conteúdo e permissões
   verificados.
-- [ ] **Integração no Percival.** O piloto exercita leitura por prompt do agente após instalação
+- [ ] **Integração no Percival.** O ensaio exercita leitura por prompt do agente após instalação
   limpa. Reexecução, desativação, reativação e troca da composição
   preservam o vault e o estado desejado. Anotar a revisão e o digest
   dessa prova na ficha.
-- [ ] **Metadados e loja.** Criar `server.json` para a entrada `pblabs.percival-notes`.
+- [ ] **Metadados.** Criar `server.json` para a entrada `pblabs.percival-notes`.
   O perfil publicado declara apenas o vault, sem egress ou segredo.
   Entregar o digest, a plataforma e a prova de origem pela etapa 3.2.
-  Referenciar a prova do piloto após a integração e promover a primeira
-  entrada pelo fluxo do Plano 3 da IaC.
