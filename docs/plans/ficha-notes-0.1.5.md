@@ -2,7 +2,7 @@
 
 Revisão: 2026-12-30. Evidências de origem para `linux/amd64`. A prova
 pelo gestor e a promoção no catálogo permanecem pendentes; a entrega deve
-ser reconciliada com os metadados candidatos da etapa 4.
+usar os metadados candidatos reconciliados na etapa 4.
 
 | Campo | Valor |
 | --- | --- |
@@ -99,9 +99,12 @@ valores históricos, não os apresenta como prova gerenciada; os resultados
 atualizados do perfil direto estão nesta ficha. O estado candidato é
 `manifest-approved`, sem `approved_release`.
 
-Os arquivos são um draft neste repositório. No checkout do índice, a entrada
-ainda não tem `server.json` nem vínculo para esta ficha; a aplicação, a
-validação no índice e a reconciliação final permanecem na etapa 4. O catálogo
-continua sem entrada para Notes. Os arquivos de evidência estão versionados
-localmente; sua disponibilidade no repositório remoto depende do envio dos
-commits de documentação.
+O checkout local do índice recebeu os metadados reconciliados no commit
+`b643578e0c604921888956b8d8ffeb31d228b5a8`. Ambos os arquivos passaram
+pelos respectivos schemas e `scripts/catalog.py --check` confirmou o
+catálogo vazio. A ficha e a receita estão vinculadas na extensão operacional;
+o catálogo continua sem entrada para Notes. As evidências sanitizadas e seus
+checksums estão versionados neste repositório, independentes da retenção dos
+artefatos de CI. Sua disponibilidade remota, assim como a do vínculo no
+índice, depende do envio dos respectivos commits locais. O Plano 18 qualifica
+o gestor e entrega o mesmo pin ao Plano 19.

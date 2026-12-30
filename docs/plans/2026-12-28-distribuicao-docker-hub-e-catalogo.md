@@ -636,8 +636,9 @@ com armazenamento novo, sem imagens ou contêineres e `DOCKER_CONFIG` vazio.
 Protocolo, persistência, permissões, recuperação e lifecycle passaram nesse
 Engine; a ficha e os [registros sanitizados](evidencias/notes-0.1.5/SHA256SUMS)
 identificam o digest e os resultados. A fase 1 do Plano 18 referencia a ficha.
-Os metadados candidatos foram confrontados com a ficha e validados contra os
-schemas; a aplicação e a reconciliação final no índice continuam na etapa 4.
+Os metadados candidatos foram reconciliados com a ficha no índice local
+(commit `b643578e0c604921888956b8d8ffeb31d228b5a8`) e validados
+contra os schemas; o catálogo permanece vazio.
 
 - [x] Homologar o digest publicado com a receita direta da etapa 1.
   Reusar a prova do job `verify` quando ela cobrir o mesmo artefato,
@@ -647,17 +648,16 @@ schemas; a aplicação e a reconciliação final no índice continuam na etapa 4
   `linux/amd64`. Registrar versão do Engine e o armazenamento quando
   afetar a representação do ID. Completar as provas pendentes de
   protocolo, persistência, permissões, recuperação e lifecycle.
-- [ ] Registrar a ficha canônica neste repositório e referenciá-la na
+- [x] Registrar a ficha canônica neste repositório e referenciá-la na
   fase 1 do Plano 18. Reconciliar a ficha com os metadados da etapa 4
   antes de fechar a entrega. Manter os registros sanitizados acessíveis
   após a expiração dos artefatos de CI. O Plano 18 qualifica o gestor
   e entrega o mesmo pin ao Plano 19.
 
-  **Andamento:** ficha e evidências duráveis versionadas, referência na fase 1
-  do Plano 18 atualizada e [draft de metadados](candidatos/notes-0.1.5/)
-  validado e confrontado com a ficha. A task permanece aberta até aplicar e
-  reconciliar esse draft no índice na etapa 4; os commits locais precisam ser
-  enviados para disponibilizar os registros no remoto.
+  **Concluído localmente:** ficha e evidências duráveis versionadas, referência
+  na fase 1 do Plano 18 atualizada e metadados reconciliados no índice. Os
+  commits locais precisam ser enviados para disponibilizar os registros e os
+  vínculos no remoto; a prova pelo gestor e a promoção seguem pendentes.
 
 | Campo da ficha | Conteúdo |
 | --- | --- |
@@ -670,7 +670,7 @@ schemas; a aplicação e a reconciliação final no índice continuam na etapa 4
 
 ## Etapa 4 — Reconciliar os metadados candidatos
 
-- [ ] Após homologar o digest, confirmar o remote do
+- [x] Após homologar o digest, confirmar o remote do
   `pblabs-mcp-index` antes de escrever no checkout autorizado.
   Criar `servers/notes/server.json` com a origem canônica, o schema
   pinado `2025-12-11` e um pacote OCI stdio
@@ -679,7 +679,7 @@ schemas; a aplicação e a reconciliação final no índice continuam na etapa 4
   `repository` e o identificador OCI com a ficha. Manter o pacote
   sem argumentos para o entrypoint e sem variáveis obrigatórias.
   Registrar a plataforma na extensão operacional e na ficha.
-- [ ] Em `pblabs.app.yaml` 0.2, manter `linux/amd64`,
+- [x] Em `pblabs.app.yaml` 0.2, manter `linux/amd64`,
   `required_secrets: []`, `writable_data: true` e
   `needs_network: false`. Declarar o único bind `/vault` como dado
   obrigatório, gravável e definido pela instalação, sem caminho
@@ -689,7 +689,7 @@ schemas; a aplicação e a reconciliação final no índice continuam na etapa 4
   como históricos e reconciliar os campos gerenciados com a prova do
   Plano 18 quando disponível. Manter `manifest-approved`, sem
   `approved_release` e fora de `catalog.yaml` neste ciclo.
-- [ ] Validar `server.json` diretamente contra o schema pinado,
+- [x] Validar `server.json` diretamente contra o schema pinado,
   conferir a coerência com o YAML e a ficha e executar
   `python scripts/catalog.py --check` no índice. A validação
   cruzada do gerador se aplica às entradas presentes em `catalog.yaml`.
