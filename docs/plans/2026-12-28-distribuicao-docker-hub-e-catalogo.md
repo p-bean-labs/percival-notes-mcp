@@ -521,6 +521,12 @@ essas verificações continuam pendentes nas etapas correspondentes.
   publicadas são as mesmas da candidata examinada e apenas o label
   `revision` distingue o artefato publicado da revisão da tag.
 
+  A revisão `15e131e…` (run `52803168012`) também está verde, o que
+  confirma que a cadeia de commits somente-documento continua passando. A
+  tag da etapa 2.3 deve apontar para a cabeça de `main` com o run verde mais
+  recente, porque é essa revisão que carrega o registro completo e é
+  contra ela que o job de publicação vai construir o artefato.
+
 ### 2.2 · Preparar Docker Hub e GitHub
 
 - [ ] Confirmar o acesso ao repositório
