@@ -354,6 +354,7 @@ essas verificações continuam pendentes nas etapas correspondentes.
   `uv.lock`, README e CHANGELOG com a versão que o servidor reporta.
   Usar tag Git `vX.Y.Z` e tag OCI `X.Y.Z`. Se a versão estiver
   ocupada por outro artefato, preservar as refs e definir outra versão.
+
   **Evidência (2026-12-30).** A origem canônica foi confirmada por acesso
   SSH: `git ls-remote git@github.com-pblabs:p-bean-labs/percival-notes-mcp.git`
   devolve `refs/heads/main` em `db40fbd5fa5913b5a62f2302a1c1a87a79d1099f`,
@@ -395,6 +396,7 @@ essas verificações continuam pendentes nas etapas correspondentes.
   repositório que dispara o workflow.
   [Caller do piloto](../../../percival-agentmail-mcp/.github/workflows/release.yml) ·
   [Workflow compartilhado fixado](https://github.com/p-bean-labs/percival-agentmail-mcp/blob/b95c8959c2e638c1d36b7dab0c2a47056a99f6b1/.github/workflows/publish-mcp-dockerhub.yml)
+
   **Evidência (2026-12-30).** A CI local (`ci.yml`) passou a aceitar
   `workflow_call`, e o `.github/workflows/release.yml` foi criado: `qualify`
   chama `./.github/workflows/ci.yml` e `publish` chama, só depois do
@@ -427,6 +429,7 @@ essas verificações continuam pendentes nas etapas correspondentes.
   com o que passou pelos gates do próprio job de publicação.
   [Gerador de manifesto](../../scripts/write_docker_ci_manifest.py) ·
   [Reprodutibilidade](../../README.md#build-reproducibility)
+
   **Evidência (2026-12-30).** O gerador deduz os locks do próprio
   Dockerfile: o canônico instala o `uv` a partir de
   `uv-bootstrap-requirements.lock`, então esse lock passa a ser registrado
