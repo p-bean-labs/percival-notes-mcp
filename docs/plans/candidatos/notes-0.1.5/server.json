@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.p-bean-labs/percival-notes-mcp",
+  "description": "Local notes MCP with a required writable vault mount.",
+  "version": "0.1.5",
+  "repository": {
+    "url": "https://github.com/p-bean-labs/percival-notes-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "docker.io/pbeanlabs/percival-notes-mcp@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

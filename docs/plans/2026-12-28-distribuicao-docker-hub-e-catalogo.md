@@ -636,7 +636,8 @@ com armazenamento novo, sem imagens ou contêineres e `DOCKER_CONFIG` vazio.
 Protocolo, persistência, permissões, recuperação e lifecycle passaram nesse
 Engine; a ficha e os [registros sanitizados](evidencias/notes-0.1.5/SHA256SUMS)
 identificam o digest e os resultados. A fase 1 do Plano 18 referencia a ficha.
-A reconciliação com a etapa 4 continua necessária antes de fechar a entrega.
+Os metadados candidatos foram confrontados com a ficha e validados contra os
+schemas; a aplicação e a reconciliação final no índice continuam na etapa 4.
 
 - [x] Homologar o digest publicado com a receita direta da etapa 1.
   Reusar a prova do job `verify` quando ela cobrir o mesmo artefato,
@@ -651,6 +652,12 @@ A reconciliação com a etapa 4 continua necessária antes de fechar a entrega.
   antes de fechar a entrega. Manter os registros sanitizados acessíveis
   após a expiração dos artefatos de CI. O Plano 18 qualifica o gestor
   e entrega o mesmo pin ao Plano 19.
+
+  **Andamento:** ficha e evidências duráveis versionadas, referência na fase 1
+  do Plano 18 atualizada e [draft de metadados](candidatos/notes-0.1.5/)
+  validado e confrontado com a ficha. A task permanece aberta até aplicar e
+  reconciliar esse draft no índice na etapa 4; os commits locais precisam ser
+  enviados para disponibilizar os registros no remoto.
 
 | Campo da ficha | Conteúdo |
 | --- | --- |

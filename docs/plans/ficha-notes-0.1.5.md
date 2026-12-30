@@ -90,8 +90,18 @@ com um processo por vez. Não foi necessária restauração no retorno normal;
 a restauração isolada continua disponível para recuperação. Isso não
 antecipa a prova de rollback pelo gestor.
 
-A comparação preliminar com `servers/notes/pblabs.app.yaml` confirma ID,
-nome MCP, versão, plataforma, ausência de secrets e rede e o bind obrigatório
-em `/vault`. O `server.json` com digest ainda não existe, e a entrada ainda
-não vincula esta ficha; a reconciliação e validação completas pertencem à
-etapa 4. O estado atual é `manifest-approved`, sem promoção.
+Os [metadados candidatos](candidatos/notes-0.1.5/) foram comparados com esta
+ficha e validados contra os schemas pinados no índice: `server.json` aponta
+ao mesmo nome, versão, origem e digest, em OCI stdio, sem argumentos ou
+variáveis; a extensão mantém `linux/amd64`, nenhuma credencial ou rede e o
+bind obrigatório e gravável em `/vault`. `lifecycle.observed` preserva os
+valores históricos, não os apresenta como prova gerenciada; os resultados
+atualizados do perfil direto estão nesta ficha. O estado candidato é
+`manifest-approved`, sem `approved_release`.
+
+Os arquivos são um draft neste repositório. No checkout do índice, a entrada
+ainda não tem `server.json` nem vínculo para esta ficha; a aplicação, a
+validação no índice e a reconciliação final permanecem na etapa 4. O catálogo
+continua sem entrada para Notes. Os arquivos de evidência estão versionados
+localmente; sua disponibilidade no repositório remoto depende do envio dos
+commits de documentação.

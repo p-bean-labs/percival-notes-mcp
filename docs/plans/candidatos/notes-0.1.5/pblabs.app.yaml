@@ -1,0 +1,44 @@
+# Candidate only; the index is updated and reviewed in stage 4.
+# Release sheet and direct recipe (availability requires the Notes commit to be pushed):
+# https://github.com/p-bean-labs/percival-notes-mcp/blob/main/docs/plans/ficha-notes-0.1.5.md
+# The sheet documents tool effects, vault permissions, updates and restore.
+# lifecycle.observed below is historical; managed evidence belongs to Percival plan 18.
+schema_version: "0.2"
+id: pblabs.percival-notes
+mcp_name: io.github.p-bean-labs/percival-notes-mcp
+version: "0.1.5"
+publisher: Positronic Bean Labs
+source_class: official
+runtime:
+  container: true
+  transport: stdio
+  startup: on-demand
+compatibility:
+  products: [percival]
+  platforms: [linux/amd64]
+configuration:
+  required_secrets: []
+  writable_data: true
+security:
+  needs_network: false
+mounts:
+  - target: /vault
+    kind: data
+    access: read-write
+    required: true
+    source: installation-configured
+lifecycle:
+  owner: native-mcp-manager
+  init:
+    required: true
+    provider: container-runtime
+  restart_policy: manager-policy
+  grace_period_seconds: null
+  observed:
+    readiness: mcp-initialize
+    stdin_eof_exit_code: 0
+    sigterm_exit_code: 143
+    sigterm_shutdown_hook: not-verified
+    sigint: not-observed
+review:
+  status: manifest-approved
