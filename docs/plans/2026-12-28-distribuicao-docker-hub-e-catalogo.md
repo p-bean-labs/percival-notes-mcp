@@ -507,6 +507,20 @@ essas verificações continuam pendentes nas etapas correspondentes.
   examinada. A comparação entre o artefato publicado e o que passou pelos
   gates é feita no próprio job de publicação, pelo digest e pelo image ID.
 
+  **CI verde no remoto canônico.** O run `52802678774`
+  (https://github.com/p-bean-labs/percival-notes-mcp/actions/runs/52802678774,
+  SHA `4ea7ab19cddc…`) terminou com `success`: o job `test` em 33 s e o job
+  `docker` — build, identidade, conformance, contrato Compose, manifesto de
+  build e SBOM — em 49 s. O artefato `docker-evidence-notes-4ea7ab1…`
+  (manifesto de build e SBOM CycloneDX) fica disponível até 2027-03-30. O
+  run anterior, `52796439550`, foi o vermelho descrito acima.
+
+  A candidata foi examinada na revisão `5932c7ca…` (o código) e o run verde
+  é da revisão `4ea7ab19cddc…`, que acrescenta apenas este registro: o
+  documento do plano não entra no contexto do build, de modo que as camadas
+  publicadas são as mesmas da candidata examinada e apenas o label
+  `revision` distingue o artefato publicado da revisão da tag.
+
 ### 2.2 · Preparar Docker Hub e GitHub
 
 - [ ] Confirmar o acesso ao repositório
