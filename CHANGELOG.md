@@ -1,6 +1,27 @@
-# Changelog
+# Changelog — Percival Notes MCP
 
-## Unreleased — OKF v0.2 + ripgrep
+All notable changes to this project are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/),
+versioning follows [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.5] — 2026-12-30
+
+- Prepare the release pipeline for `0.1.5`. The canonical origin is
+  `p-bean-labs/percival-notes-mcp` and the OCI labels `source` and
+  `documentation` point at it, so the published artifact names the
+  repository that triggered the workflow. The CI becomes callable as a
+  reusable workflow and a `Release` workflow runs it on a `vX.Y.Z` tag before
+  calling the shared publish job, pinned to the commit
+  `b95c8959c2e638c1d36b7dab0c2a47056a99f6b1` of
+  `p-bean-labs/percival-agentmail-mcp`, which builds the candidate, runs the
+  gates, pushes the gated image to `docker.io/pbeanlabs/percival-notes-mcp`
+  and verifies the published digest by an anonymous pull. The build manifest
+  generator registers the bootstrap lock that the Dockerfile installs, even
+  when the shared job passes only `--lock uv.lock`, and the CI provisions
+  Python 3.12 for the `tomllib` read and guarantees `rg` on `PATH` so the
+  search regressions cannot be silently skipped.
 
 - Qualify the direct execution profile of the image and prepare the release
   smoke. Three re-executable harnesses speak MCP over stdio with the Python

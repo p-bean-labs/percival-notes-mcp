@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # The release workflow reuses these jobs instead of duplicating them.
+  workflow_call:
 
 permissions:
   contents: read
@@ -16,6 +18,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Ensure ripgrep is on PATH
+        # The search regressions skip without `rg`. A silent skip would make
+        # this run weaker than the local suite, so the tool is installed when
+        # the runner image does not provide it.
+        run: |
+          if ! command -v rg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ripgrep
+          fi
+          rg --version
       - uses: astral-sh/setup-uv@v4
         with:
           enable-cache: true
@@ -32,6 +44,12 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        # `tomllib` arrived in 3.11 and the runner default is older, so the
+        # version is read with an explicit interpreter.
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: docker/setup-buildx-action@v3
       - name: Resolve image version
         id: meta
@@ -55,6 +73,9 @@ jobs:
           test "$(docker image inspect percival-notes-mcp:ci --format '{{.Config.User}}')" = 65532:65532
           test "$(docker image inspect percival-notes-mcp:ci --format '{{json .Config.Healthcheck}}')" = null
           test "$(docker image inspect percival-notes-mcp:ci --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$GITHUB_SHA"
+          # The published artifact must point back at the repository that
+          # triggered the workflow.
+          test "$(docker image inspect percival-notes-mcp:ci --format '{{index .Config.Labels "org.opencontainers.image.source"}}')" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
       - name: MCP stdio conformance (offline, no TTY or ports)
         run: >-
           python3 scripts/docker-ci-conformance.py

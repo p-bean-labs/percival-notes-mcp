@@ -1,6 +1,6 @@
 # 🤖 Percival Notes - percival.OS MCP
 
-**Development version 0.1.5 — OKF v0.2 and ripgrep changes are unreleased (no git tag published)**
+**Version 0.1.5 — OKF v0.2 with ripgrep-backed literal search**
 
 [![Python](https://img.shields.io/badge/python-3.11+-yellow.svg)]()
 [![MCP](https://img.shields.io/badge/mcp-server-blue.svg)]()
@@ -444,8 +444,12 @@ alone is **not** a Toolkit registration. Do not enable it with `docker://...`
 and no mount. Neither Toolkit nor a client-side agent integration is verified
 by the Docker smoke. The image smoke exercises all 12 tools, the Resource and
 Prompts, OKF write/read/search, envelope and path containment, and
-bind/named-volume persistence across containers. The release timing is not
-yet set; no tag or release has been published for this refactor.
+bind/named-volume persistence across containers. The release is produced by
+the `Release` workflow of the canonical repository
+([p-bean-labs/percival-notes-mcp](https://github.com/p-bean-labs/percival-notes-mcp)):
+a `vX.Y.Z` tag runs the qualification and then the shared publish job, which
+pushes the gated image to `docker.io/pbeanlabs/percival-notes-mcp:X.Y.Z`. No
+image is published from an untagged commit.
 
 ---
 
@@ -518,6 +522,8 @@ manifest and a CycloneDX SBOM as artifacts.
 This server is an integral module of the **percival.OS** project. It is an evolution of the original `notes-mcp` by Edvard Lindelof, optimized for the Percival ecosystem.
 
 - **Main Repository**: [https://github.com/bill-kopp-ai-dev/percival.OS](https://github.com/bill-kopp-ai-dev/percival.OS)
+- **Canonical repository**: [https://github.com/p-bean-labs/percival-notes-mcp](https://github.com/p-bean-labs/percival-notes-mcp)
+- **Distribution**: `docker.io/pbeanlabs/percival-notes-mcp` (`linux/amd64`)
 - **License**: MIT
 - **Change log**: [CHANGELOG.md](CHANGELOG.md)
 - **Engineering records**: `docs/issues/` (open items) and `docs/plans/`, with the concluded ones under `docs/issues/closed/` and `docs/plans/closed/`; the agent lifecycle is specified in `AGENTS.md`

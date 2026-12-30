@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    # The local CI, called as a reusable workflow: the same jobs that guard
+    # `main` gate the release candidate.
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: qualify
+    # The shared publish job, pinned to an immutable commit: it builds the
+    # candidate, runs the gates, pushes the gated image and verifies the
+    # published digest by an anonymous pull.
+    uses: p-bean-labs/percival-agentmail-mcp/.github/workflows/publish-mcp-dockerhub.yml@b95c8959c2e638c1d36b7dab0c2a47056a99f6b1
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    with:
+      image: percival-notes-mcp
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

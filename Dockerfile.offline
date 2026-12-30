@@ -62,8 +62,8 @@ ARG GIT_SHA=unknown
 
 LABEL org.opencontainers.image.title="Percival Notes MCP" \
       org.opencontainers.image.description="MCP server for OKF v0.2 markdown notes and ripgrep search" \
-      org.opencontainers.image.source="https://github.com/bill-kopp-ai-dev/percival-notes-mcp" \
-      org.opencontainers.image.documentation="https://github.com/bill-kopp-ai-dev/percival-notes-mcp/blob/main/README.md" \
+      org.opencontainers.image.source="https://github.com/p-bean-labs/percival-notes-mcp" \
+      org.opencontainers.image.documentation="https://github.com/p-bean-labs/percival-notes-mcp/blob/main/README.md" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.vendor="Positronic Bean Labs" \
       org.opencontainers.image.version="${VERSION}" \

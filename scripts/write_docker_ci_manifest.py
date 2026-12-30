@@ -10,6 +10,18 @@ import subprocess
 from pathlib import Path
 
 
+def _referenced_locks(dockerfile: Path) -> list[Path]:
+    """Return the lock files the Dockerfile itself installs or copies.
+
+    The canonical Dockerfile installs ``uv`` from a bootstrap lock, so the
+    manifest must carry that lock as well: the shared publish job calls this
+    generator with ``--lock uv.lock`` only.
+    """
+    text = dockerfile.read_text(encoding="utf-8")
+    names = sorted(set(re.findall(r"[A-Za-z0-9._-]+\.lock\b", text)))
+    return [dockerfile.parent / name for name in names]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--image", required=True)
@@ -36,17 +48,26 @@ def main() -> None:
         "local",
     ):
         raise SystemExit("image version label is missing or a placeholder")
-    base_images = [
-        fields[1]
-        for line in args.dockerfile.read_text(encoding="utf-8").splitlines()
-        if (fields := line.split()) and fields[0].upper() == "FROM" and len(fields) >= 2
-    ]
+    base_images: list[str] = []
+    for line in args.dockerfile.read_text(encoding="utf-8").splitlines():
+        fields = line.split()
+        if not fields or fields[0].upper() != "FROM" or len(fields) < 2:
+            continue
+        base = fields[1]
+        if base not in base_images:
+            base_images.append(base)
     if not base_images or any(
         re.search(r"@sha256:[0-9a-f]{64}$", image) is None for image in base_images
     ):
         raise SystemExit(f"Dockerfile contains an unpinned base image: {base_images}")
+    lock_paths: list[Path] = []
+    for lock_path in list(args.lock or [Path("uv.lock")]) + _referenced_locks(
+        args.dockerfile
+    ):
+        if lock_path not in lock_paths:
+            lock_paths.append(lock_path)
     lock_digests: dict[str, str] = {}
-    for lock_path in args.lock or [Path("uv.lock")]:
+    for lock_path in lock_paths:
         if not lock_path.exists():
             raise SystemExit(f"dependency lock input does not exist: {lock_path}")
         digest = hashlib.sha256()
