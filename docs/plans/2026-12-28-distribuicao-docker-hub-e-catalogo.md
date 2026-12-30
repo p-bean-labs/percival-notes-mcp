@@ -1,144 +1,345 @@
-# Notes — Qualificar o vault local e a imagem oficial
+# Notes — Qualificar a imagem oficial e integrar ao Percival
 
-**Data** 2026-12-28 · **Revisão** 2026-12-29 · **Estado** planejado · **Primeiro alvo** Linux x86-64
+**Data** 2026-12-28 · **Revisão** 2026-12-30 · **Estado** planejado · **Primeiro alvo** `linux/amd64`
 
-Uma instalação limpa do Percival inicia o Notes com um vault vazio, dedicado
-e pronto para uso. Um usuário pode depois selecionar seu próprio vault.
-O instalador usa o digest homologado.
-[Plano 18 do Percival](../../../nanobot/docs/plans/18-2026-12-28-percival-runtime-mcps-incluidos.md) ·
-[Plano 20 do Percival](../../../nanobot/docs/plans/20-2026-12-28-percival-skill-configuracao-mcps.md) ·
-[Estratégia PBLabs](../../../positronic-bean-IaC/docs/PBLabs_MCP_Distribution_Services_Strategy_v2.0.md)
+A entrega de origem é a imagem oficial do Notes no Docker Hub, homologada
+por digest, com ficha de release e metadados candidatos para a fase 1 do
+Plano 18. O Plano 18 qualifica o runtime gerenciado e repassa o mesmo
+digest ao Plano 19 para o bundle atestado do instalador. Uma instalação
+limpa provisiona um vault vazio e dedicado, e o Notes aparece como
+**Pronto** após o teste de protocolo e uma leitura segura. O Plano 20
+permite selecionar explicitamente um vault existente e testar a
+configuração efetiva. A qualificação e a promoção na loja seguem os
+Planos 03 e 04 da IaC. Docker MCP Catalog, claim no MCP Registry oficial
+e `linux/arm64` ficam para outro ciclo.
 
-## Ordem de entrega
-
-Concluir o perfil, publicar a imagem autorizada, homologar o pull por digest em
-uma receita Docker independente e entregar a ficha e os metadados candidatos
-à fase 1 do Plano 18. A etapa 3.2 é a entrega de origem. A integração pelo
-gestor e pelo instalador usa a imagem já entregue. A qualificação e a promoção na loja ficam para o médio prazo, nos Planos 3 e 4 da IaC.
+[Percival 18 — Runtime](../../../nanobot/docs/plans/18-2026-12-28-percival-runtime-mcps-incluidos.md) ·
+[Percival 19 — Instalador](../../../nanobot/docs/plans/19-2026-12-28-percival-instalador-mcps-incluidos.md) ·
+[Percival 20 — Configuração](../../../nanobot/docs/plans/20-2026-12-28-percival-skill-configuracao-mcps.md) ·
+[IaC 03 — Loja](../../../positronic-bean-IaC/docs/plans/03-loja-mcp-docker-hub.md) ·
+[IaC 04 — Percival MCP](../../../positronic-bean-IaC/docs/plans/04-percival-mcp-agentico.md)
 
 ## Ponto de partida
 
-No checkout `db40fbd`, o produto declara `0.1.5` com OKF v0.2 e
-`ripgrep` na imagem. O entrypoint exige um mount real e gravável em
-`/vault`, e o usuário padrão é `65532:65532`. Há histórico de imagens
-locais validadas pelo Positronic e de uma variante offline. A candidata
-pública parte do Dockerfile canônico e recebe prova própria no Percival.
-O índice tem manifesto em `0.1.5` e ainda precisa de `server.json`.
-[Manifesto do índice](../../../pblabs-mcp-index/servers/notes/pblabs.app.yaml) ·
-[Imagem e entrypoint](../../Dockerfile) · [Entrypoint](../../docker_entrypoint.py) ·
-[Histórico do Positronic](../../README.md#managed-runtime-authoritative)
+- O checkout declara a versão de desenvolvimento `0.1.5`, com OKF v0.2 e
+  `ripgrep`. O Dockerfile canônico usa Python 3.12 e executa como
+  `65532:65532`. O entrypoint exige um diretório montado com permissões
+  de leitura, escrita e travessia. `/vault` é o caminho padrão e o alvo
+  deste perfil. O override `PERCIVAL_NOTES_VAULT_PATH` fica fora da
+  configuração da primeira release.
+  A CI roda a suíte Python, constrói para `linux/amd64` e gera manifesto
+  de build e SBOM. A sondagem Docker usa `tmpfs` em `/vault`, verifica
+  `initialize`, `tools/list`, a presença de `notes_get_status` e a saída
+  por EOF. A chamada de `notes_get_status` e a persistência por bind são
+  cobertas pelo smoke optativo em `tests/smoke_stdio.py`. O caller e o
+  smoke específicos para release ainda precisam ser preparados.
+  [Versão](../../pyproject.toml) · [Dockerfile](../../Dockerfile) ·
+  [Entrypoint](../../docker_entrypoint.py) · [CI](../../.github/workflows/ci.yml)
+- O remote local e os labels OCI ainda apontam para
+  `bill-kopp-ai-dev/percival-notes-mcp`. A origem prevista é
+  `p-bean-labs/percival-notes-mcp` e o destino é
+  `docker.io/pbeanlabs/percival-notes-mcp`. O índice já tem a entrada
+  `pblabs.percival-notes` em `manifest-approved`, na versão `0.1.5`,
+  com o bind obrigatório em `/vault` e ainda sem `server.json`.
+  [Manifesto do Notes](../../../pblabs-mcp-index/servers/notes/pblabs.app.yaml)
+- A qualificação do Positronic de 2026-11-12 registrou conformance, smoke
+  MCP e 118 testes contra a imagem fixada na revisão 26. O pin e a
+  variante offline pertencem ao histórico local. A candidata pública
+  parte do Dockerfile canônico e recebe evidência vinculada ao próprio
+  artefato. A prova de origem usa Docker em fixture independente. O
+  gestor do Percival entra na qualificação do Plano 18.
+  [Ciclo de imagem do Positronic](../issues/closed/2026-11-09-notes-nfb-remediation-image-cycle.md) ·
+  [Ciclo local de imagem](../../AGENTS.md#image-lifecycle-build-pin-test-decide-promote-clean)
+- O AgentMail publicou e homologou `0.5.1` com GitHub Actions por tag.
+  Deep Research e Khan Calendar adotam o mesmo SHA validado do workflow
+  compartilhado. O Notes segue esse fluxo e começa pela preparação e
+  qualificação local. Push, configuração externa de GitHub ou Docker Hub,
+  publicação e atualização remota do índice dependem da autorização de
+  Bill para a ação correspondente.
+  [Padrão AgentMail](../../../percival-agentmail-mcp/docs/plans/2026-12-28-distribuicao-docker-hub-e-catalogo.md#padrão-para-os-mcps-oficiais) ·
+  [Ficha do piloto](../../../percival-agentmail-mcp/docs/plans/ficha-agentmail-0.5.1.md)
 
-## Perfil de execução e mudanças
+A revisão de 2026-12-30 obteve 114 testes aprovados e 4 skips
+dependentes de imagem Docker. O smoke stdio do processo local também
+passou em vault temporário. A execução da receita com a candidata
+continua pendente.
 
-- [ ] **1.1 · Provisionar um vault funcional.** Provar startup com
-  `/vault` novo, UID/GID `65532:65532` ou ACL equivalente, e rede
-  `none`. Confirmar que o único bind persistente gravável é o vault.
-  Validar o perfil de raiz somente leitura mais scratch limitado quando
-  exercitado na receita de origem, pois o perfil histórico do Positronic
-  usava raiz gravável. Exercitar mount ausente, link inválido e escrita
-  negada. O instalador cria apenas a raiz dedicada e a configuração guiada
-  pode escolher uma raiz existente previamente validada.
-- [ ] **1.2 · Proteger formato e persistência.** Registrar quais tipos de
-  vault e transições são compatíveis com OKF v0.2. Verificar leitura de
-  conteúdo legado sem reescrita e que conteúdo novo exige `type`. Reusar
-  os testes de fronteira de paths, permissões e atomicidade. Provar
-  `notes_write`, `notes_read` e `notes_search` com dados sintéticos.
-  Confirmar manutenção do envelope de dados não confiáveis. Validar saída
-  da imagem sem acesso à rede e o comportamento de busca com `ripgrep`
-  incluso, sem depender do binário do cliente.
-  [OKF e migração](../../README.md#okf-v02-and-migration) ·
-  [Smoke stdio](../../tests/smoke_stdio.py)
-- [ ] **1.3 · Ensaiar ciclo e recuperação com fixtures.** Verificar
-  `notes_get_status`, persistência após recriar o container, EOF, sinais e
-  init único. Fazer backup de um vault sintético e restaurar em destino
-  separado, comparando checksum e permissões. Exercitar A→B→A com a
-  receita Docker e registrar se o retorno precisa restaurar dados.
-  Encaminhar esse caso ao Plano 18 para confirmação pelo gestor. Usar a configuração e o gestor do
-  Positronic somente para evidência no escopo daquele produto.
-  [Backup e restore](../../README.md#vault-backup-and-restore) ·
-  [Teste de entrypoint](../../tests/test_docker_entrypoint.py) ·
+## Etapa 1 — Perfil de execução e evidência local
+
+- [ ] **Qualificar o perfil direto.** Usar stdio com stdin aberto,
+  stdout reservado ao JSON-RPC e diagnósticos sanitizados em stderr.
+  Aplicar UID/GID `65532:65532`, um init fornecido pelo runtime, rede
+  `none`, raiz somente leitura, tmpfs de 64 MiB em `/tmp` com
+  `noexec,nosuid,nodev`, `cap_drop: ALL` e `no-new-privileges`.
+  Verificar a execução sem TTY, portas publicadas, healthcheck HTTP ou
+  credenciais de runtime. O vault é o único mount persistente gravável.
+  Aplicar a rede `none` explicitamente, pois o Compose local não a
+  declara. Medir startup, EOF, SIGTERM e SIGINT, inclusive com
+  operação em curso. Registrar tempos, códigos e o estado da nota
+  após uma escrita interrompida para informar o prazo de parada ao
+  Plano 18. Os testes Docker existentes medem a parada por SIGTERM em
+  repouso. Qualificar a parada com nomes próprios da fixture e
+  encerramento normal, sem a remoção forçada do harness histórico.
+  [Compose](../../docker-compose.yml) ·
+  [Testes de lifecycle](../../tests/test_docker_lifecycle.py) ·
   [Contrato de lifecycle](../../README.md#container-lifecycle-contract)
-- [ ] **1.4 · Reusar CI e evidência de segurança.** Partir dos testes e
-  conformance do Dockerfile canônico, documentação e blockers vigentes
-  de segurança do projeto. Qualificar só a variante pública deste plano.
-  Associar scan e SBOM ao candidato exato e reavaliar os registros
-  históricos de CVE/VEX caso o artefato ou as condições tenham mudado.
-  [CI Docker](../../.github/workflows/ci.yml) ·
-  [Revisão da IaC](../../../positronic-bean-IaC/docs/reports/2026-10-27-percival-notes-mcp-iac-readiness-report.md)
+- [ ] **Provisionar o vault de teste.** Identificar caminho e dono da
+  fixture antes de montá-la. Usar uma raiz sintética vazia, gravável por
+  `65532:65532` ou ACL equivalente. Exercitar uma origem de bind
+  inexistente (recusa do Engine), o startup sem mount em `/vault`,
+  o bind somente leitura e um caminho interno que seja um link
+  (recusas do entrypoint). Para o último caso, apontar o override
+  para o link dentro da fixture, pois um link na origem do bind
+  pode ser resolvido pelo Engine. Conferir diagnóstico em stderr e
+  stdout vazio nas recusas do entrypoint. O instalador
+  provisiona a raiz dedicada e a configuração guiada pode selecionar
+  uma raiz existente previamente validada.
+  [Testes de entrypoint](../../tests/test_docker_entrypoint.py)
+- [ ] **Preservar formato e dados.** Verificar leitura de conteúdo
+  legado sem reescrita, `type` obrigatório em escritas de conceitos
+  e as regras de `index.md` e `log.md`. Reusar as regressões de
+  contenção de caminhos, permissões e atomicidade. Ensaiar backup e
+  restauração em uma fixture com pelo menos uma nota. Usar `--dest`
+  no backup para manter a retenção em um diretório exclusivo do ensaio.
+  Usar um destino separado e vazio na restauração, com acesso root
+  para reaplicar UID/GID numéricos. Conferir checksum, dono e modos,
+  além da leitura e escrita pela identidade `65532:65532` no vault
+  restaurado. Ensaiar A→B→A com imagens identificadas e um único
+  processo utilizando o bind de cada vez.
+  Registrar se o retorno exige restauração e encaminhar o resultado ao
+  Plano 18 para a prova pelo gestor.
+  [OKF e legado](../../README.md#okf-v02-and-migration) ·
+  [Backup e restauração](../../README.md#vault-backup-and-restore) ·
+  [Testes de restauração](../../tests/test_vault_backup_restore.py)
+- [ ] **Preparar o smoke de release.** Implementar
+  `scripts/docker-release-smoke.sh IMAGE VERSION` a partir da
+  conformance e das asserções do smoke stdio existentes. O smoke atual
+  importa o SDK MCP no host, usa o UID/GID do runner no teste com bind
+  e só verifica o texto `operational` no status. No smoke de release,
+  seguir a abordagem da sondagem com Python padrão para que `publish`
+  e `verify` possam executá-lo após o checkout. Usar a imagem recebida
+  por tag local ou digest e preparar um bind descartável com acesso
+  para `65532:65532`. Verificar conteúdo e permissões sob essa identidade.
+  As notas novas têm modo `0600`, portanto uma ACL no diretório pode
+  permitir acesso ao vault e ainda deixar as notas ilegíveis ao runner.
+  Comparar a versão passada ao script com o label OCI,
+  `initialize.result.serverInfo.version` e a versão no texto de
+  `notes_get_status`. O entrypoint rejeita argumentos como `--version`.
+  Conferir os nomes e schemas das 12 ferramentas em `tools/list`,
+  o recurso `notes://guide/okf-v0.2` e os prompts
+  `notes_create_concept` e `notes_research_and_link`. Demonstrar leitura
+  segura com `total_notes: 0` no resultado de `notes_get_stats`,
+  escrita OKF sintética,
+  leitura com o envelope de dados não confiáveis e busca por um termo
+  literal não vazio no corpo com `in_markdown=true`. Recriar o
+  contêiner com o mesmo bind e verificar conteúdo, dono e modo da nota.
+  Manter stdin aberto até receber as respostas e verificar EOF,
+  códigos de saída e controles efetivos do contêiner.
+  [Conformance Docker](../../scripts/docker-ci-conformance.py) ·
+  [Smoke stdio existente](../../tests/smoke_stdio.py)
 
-## Publicação da imagem no Docker Hub
+### Receita direta candidata
 
-Adotar o workflow compartilhado depois do piloto do AgentMail. A tag
-autorizada dispara o fluxo após a CI verde do SHA candidato. A publicação
-usa gates automatizados e dispensa environment por MCP, revisão manual e
-regras de proteção de `main`.
-[Padrão adotado no AgentMail](../../../percival-agentmail-mcp/docs/plans/2026-12-28-distribuicao-docker-hub-e-catalogo.md#padrão-para-os-mcps-oficiais)
+`NOTES_FIXTURE` aponta para um diretório absoluto descartável, já
+preparado para o UID/GID do contêiner. `NOTES_IMAGE` identifica a imagem
+já disponível no Engine. Registrar a receita efetiva e os resultados da
+qualificação na ficha.
 
-- [ ] **2.1 · Preparar a candidata.** Confirmar a origem canônica
-  `p-bean-labs/percival-notes-mcp` e o destino público proposto
-  `docker.io/pbeanlabs/percival-notes-mcp`. Alinhar o remote e o
-  label OCI de origem antes de fixar o SHA. Usar `linux/amd64` e alinhar a
-  versão de `pyproject.toml`, tag Git `vX.Y.Z` e tag OCI `X.Y.Z`.
-  Se a tag Git ou OCI da versão já estiver ocupada, usar uma nova versão.
-- [ ] **2.2 · Adotar o workflow e qualificar o SHA.** Manter a CI deste MCP
-  como pré-requisito e chamar o workflow do AgentMail pelo SHA validado no
-  piloto. Passar o nome da imagem e os dois secrets declarados. Preparar
-  `scripts/docker-release-smoke.sh IMAGE VERSION` com leitura e persistência em vault sintético.
-  Conferir o contrato de build e evidência documentado no padrão compartilhado.
-  O operador habilita este repositório na lista de acesso aos secrets
-  `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` da organização `p-bean-labs`.
-  Os MCPs compartilham o token pessoal de amplo acesso usado pelo Percival.
-  A rotação atualiza o secret da organização e a sessão do host do Percival,
-  conforme o plano do AgentMail.
-- [ ] **2.3 · Publicar a candidata autorizada.** Com CI verde, secrets
-  disponíveis e tags Git e OCI livres, enviar a tag anotada para o SHA
-  exato. Usar tags OCI imutáveis. Se o destino não oferecer essa proteção,
-  aplicar a checagem de ausência e a serialização previstas no plano do
-  AgentMail antes de habilitar o push. O workflow testa a candidata,
-  gera SBOM e aplica os gates Trivy de vulnerabilidades e segredos antes
-  de enviar a mesma imagem. Registrar scanner, banco, imagem e achados.
-  Reconciliar o digest publicado com a tag no registry e guardar a
-  atestação, o digest do manifesto `linux/amd64` e o image ID.
-- [ ] **2.4 · Homologar o pull público.** Em Engine limpo, puxar anonimamente
-  pelo digest e plataforma, conferir o image ID e reusar o smoke sobre o
-  mesmo artefato. Completar a prova de origem abaixo com o perfil aplicado
-  diretamente no Engine e registrar a evidência. Para HTTP 429, repetir com
-  backoff limitado no mesmo digest. Se o push ocorreu e falhou uma etapa
-  posterior, registrar **publicada, homologação pendente** e recuperar
-  somente a evidência ou verificação afetada, sem novo push.
+```sh
+docker run --pull=never --rm -i --init --network=none --user=65532:65532 \
+  --read-only --tmpfs /tmp:size=64m,mode=1777,noexec,nosuid,nodev \
+  --cap-drop=ALL --security-opt=no-new-privileges:true \
+  --mount "type=bind,src=${NOTES_FIXTURE},dst=/vault" \
+  "${NOTES_IMAGE}"
+```
 
-## Metadados e ficha para a integração no Percival
+## Etapa 2 — Candidata e publicação por tag
 
-- [ ] **3.1 · Fechar os metadados de distribuição.** Reusar as entradas no
-  `pblabs-mcp-index`, o schema externo de `server.json` pinado em
-  `2025-12-11` e a extensão operacional `pblabs.app.yaml` 0.2. Conferir
-  identidade MCP e ID estável do app, publisher, licença, versão, transporte `stdio`,
-  pacote `oci` com referência por digest, plataforma e parâmetros do perfil.
-  Manter os candidatos em `manifest-approved`, sem `approved_release`
-  e fora de `catalog.yaml` neste ciclo.
-  Na ficha, documentar efeitos das tools, mounts, rede, segredos por
-  referência, atualização e restauração. Registrar somente compatibilidade exercitada.
-- [ ] **3.2 · Entregar a ficha de release ao Percival.** Registrar ID estável,
-  referência OCI, versão, digest, plataforma, perfil efetivo e evidências da
-  etapa 2. Entregar à fase 1 do Plano 18 antes da refatoração do runtime e
-  manter a referência para o Plano 19. O bundle atestado por `positronic-apps`
-  fixa o digest do Docker Hub diretamente.
+### 2.1 · Fechar o SHA e preparar o caller
 
-  [Contrato do app](../../../positronic-bean-IaC/docs/mcp-app-contract.md) ·
-  [Índice PBLabs](../../../pblabs-mcp-index/README.md) ·
-  [Distribuição do bundle](../../../positronic-apps/README.md) ·
-  [Plano 19](../../../nanobot/docs/plans/19-2026-12-28-percival-instalador-mcps-incluidos.md)
+- [ ] Confirmar acesso à origem canônica prevista e alinhar o remote,
+  os labels OCI de origem e documentação e as referências de
+  distribuição afetadas antes de fechar o SHA. Definir a versão da
+  primeira release após as mudanças da etapa 1. Alinhar `pyproject.toml`,
+  `uv.lock`, README e CHANGELOG com a versão que o servidor reporta.
+  Usar tag Git `vX.Y.Z` e tag OCI `X.Y.Z`. Se a versão estiver
+  ocupada por outro artefato, escolher nova versão e preservar as refs.
+- [ ] Tornar a CI chamável por `workflow_call`. Criar
+  `.github/workflows/release.yml` para tags de versão, com `qualify`
+  chamando a CI local. Após seu sucesso, chamar
+  `p-bean-labs/percival-agentmail-mcp/.github/workflows/publish-mcp-dockerhub.yml@b95c8959c2e638c1d36b7dab0c2a47056a99f6b1`
+  com `image: percival-notes-mcp`. Conceder ao job `contents: read`,
+  `id-token: write` e `attestations: write` e encaminhar
+  explicitamente `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN`. O job Docker
+  atual usa `tomllib` e não provisiona seu próprio Python. Configurar
+  Python 3.12 nesse job ao preparar o caller e confirmar que o job
+  Python tem `rg` no PATH para executar as regressões de busca.
+  Conferir a igualdade entre o label OCI de origem e a URL exata do
+  repositório que dispara o workflow.
+  [Caller do piloto](../../../percival-agentmail-mcp/.github/workflows/release.yml) ·
+  [Workflow compartilhado fixado](https://github.com/p-bean-labs/percival-agentmail-mcp/blob/b95c8959c2e638c1d36b7dab0c2a47056a99f6b1/.github/workflows/publish-mcp-dockerhub.yml)
+- [ ] Ajustar o gerador local do manifesto para registrar
+  `uv-bootstrap-requirements.lock` com o Dockerfile canônico quando
+  receber apenas `--lock uv.lock`, como no workflow compartilhado.
+  O Dockerfile instala o `uv` a partir desse lock e a CI já passa
+  ambos ao gerador. Verificar que o manifesto da release inclui os
+  dois locks, os digests das bases, o SHA completo e o image ID do
+  artefato que passou pelo gate. A imagem do Notes
+  não é reproduzível byte a byte, portanto comparar o artefato publicado
+  com o que passou pelos gates do próprio job de publicação.
+  [Gerador de manifesto](../../scripts/write_docker_ci_manifest.py) ·
+  [Reprodutibilidade](../../README.md#build-reproducibility)
+- [ ] Obter a CI de `main` verde para o SHA exato da candidata no
+  remoto canônico. Reusar o run aplicável e vincular ensaios locais
+  aos image IDs examinados. Revisar os achados de segurança do
+  candidato local antes da tag, pois a CI atual gera SBOM sem executar
+  Trivy. Scans e registros CVE/VEX históricos orientam a triagem, e o
+  gate definitivo roda sobre a imagem da release.
 
-## Aceite específico
+### 2.2 · Preparar Docker Hub e GitHub
 
-- [ ] **Origem.** O digest público passa protocolo e `notes_get_status` com a rede
-  desativada. Uma escrita sintética sobrevive à recriação e o vault de
-  backup é restaurado em caminho isolado com conteúdo e permissões
-  verificados.
-- [ ] **Integração no Percival.** O ensaio exercita leitura por prompt do agente após instalação
-  limpa. Reexecução, desativação, reativação e troca da composição
-  preservam o vault e o estado desejado. Anotar a revisão e o digest
-  dessa prova na ficha.
-- [ ] **Metadados.** Criar `server.json` para a entrada `pblabs.percival-notes`.
-  O perfil publicado declara apenas o vault, sem egress ou segredo.
-  Entregar o digest, a plataforma e a prova de origem pela etapa 3.2.
+- [ ] Confirmar o acesso ao repositório
+  `docker.io/pbeanlabs/percival-notes-mcp`, a visibilidade pública e
+  a imutabilidade das tags SemVer. O workflow fixado serializa releases
+  por imagem e depende dessa proteção. Se o destino não a oferecer,
+  implementar no fluxo compartilhado a verificação inequívoca de
+  ausência da tag no registry, combinada com a serialização, antes de
+  habilitar a publicação.
+- [ ] Usar **Repository secrets** do Notes para `DOCKERHUB_USERNAME`
+  (`pbeanlabs`) e `DOCKERHUB_TOKEN`, com o token compartilhado do
+  padrão AgentMail. O cadastro pode avançar em paralelo à CI, quando
+  autorizado. Conferir os nomes e registrar a evidência sem expor
+  valores. A rotação atualiza os repositórios adotantes e a sessão
+  Docker Hub do host Percival, conforme o piloto. O fluxo usa os gates
+  automatizados e dispensa environment individual, revisores
+  obrigatórios e proteção adicional de `main`.
+  [Padrão e rotação no AgentMail](../../../percival-agentmail-mcp/docs/plans/2026-12-28-distribuicao-docker-hub-e-catalogo.md#padrão-para-os-mcps-oficiais)
+
+### 2.3 · Publicar o artefato qualificado
+
+- [ ] Com autorização de publicação, CI verde, registry e secrets
+  prontos, confirmar a situação das tags Git e OCI. Diagnosticar
+  falhas de consulta antes de prosseguir. Criar a tag anotada no SHA
+  exato e enviar somente essa ref. Registrar o SHA apontado pela tag
+  remota e a URL do run `Release`.
+- [ ] O job `publish` constrói a candidata `linux/amd64` com
+  `VERSION` e `GIT_SHA`, verifica a identidade OCI, roda o smoke do
+  Notes e gera manifesto de build, SBOM CycloneDX e relatórios Trivy.
+  Aplicar os scans de segredos do repositório e da imagem e o gate
+  de zero HIGH/CRITICAL para sistema e bibliotecas, inclusive
+  achados sem correção (`ignore-unfixed: false`). Registrar scanner,
+  banco quando disponível, data, achados, SHA e image ID. Corrigir
+  bloqueios e requalificar a candidata antes da publicação.
+- [ ] Após os gates, enviar a própria imagem examinada, sem
+  reconstrução. Reconciliar o digest retornado pelo push com o da
+  tag pública, registrar o digest do manifesto `linux/amd64` e o
+  image ID da configuração e verificar a atestação GitHub para o
+  digest publicado e a origem canônica. Preservar
+  `release-record.json`, `registry-manifest.json`, manifesto de
+  build, SBOM e relatórios em `release-evidence-<SHA>`.
+- [ ] O job `verify` faz pull anônimo em Engine limpo com
+  `DOCKER_CONFIG` vazio, por digest e plataforma, compara o image ID
+  com o da imagem examinada e repete o smoke. Preservar
+  `verify-record.json` em `release-verification-<SHA>`. Para HTTP
+  429, o fluxo faz até quatro tentativas no mesmo digest, com pausas
+  de 30/60/90 s. Erro de acesso ou manifesto ausente exige diagnóstico.
+
+Se o push concluir e uma etapa posterior falhar, registrar **publicada,
+homologação pendente**. Recuperar a atestação, o pull ou a evidência
+afetada pelo digest existente, sem novo push. Se o SHA ou os bytes
+precisarem mudar após o envio da tag, abrir nova versão e preservar
+as refs publicadas.
+
+## Etapa 3 — Homologar a origem e entregar a ficha
+
+- [ ] Homologar o digest publicado com a receita direta da etapa 1.
+  Reusar a prova do job `verify` quando ela cobrir o mesmo artefato,
+  perfil e Engine requerido. Para as lacunas, usar a fixture Linux
+  descartável do Percival, com Engine sem cache e `DOCKER_CONFIG`
+  vazio. Adquirir anonimamente por `repo:tag@sha256:…` para
+  `linux/amd64`. Registrar versão do Engine e o armazenamento quando
+  afetar a representação do ID. Completar as provas pendentes de
+  protocolo, persistência, permissões, recuperação e lifecycle.
+- [ ] Registrar a ficha canônica neste repositório e referenciá-la na
+  fase 1 do Plano 18. Reconciliar a ficha com os metadados da etapa 4
+  antes de fechar a entrega. Manter os registros sanitizados acessíveis
+  após a expiração dos artefatos de CI. O Plano 18 qualifica o gestor
+  e entrega o mesmo pin ao Plano 19.
+
+| Campo da ficha | Conteúdo |
+| --- | --- |
+| Identidade | ID `pblabs.percival-notes`, nome MCP `io.github.p-bean-labs/percival-notes-mcp`, nome anunciado `Percival Notes MCP`, publisher Positronic Bean Labs e licença MIT |
+| Origem | Repositório canônico, versão, tag Git, SHA completo e runs de CI e release |
+| Imagem | Repositório e tag OCI, digest do registry, digest do manifesto `linux/amd64`, image ID da configuração, referência de aquisição `repo:tag@sha256:…` e referência do índice `repo@sha256:…` |
+| Evidência | Manifesto de build com bases e locks, SBOM, scans, atestação verificada, pull anônimo, protocolo e persistência sintética |
+| Perfil | Receita homologada, ferramentas e seus efeitos, recurso e prompts, UID/GID, bind e permissões do vault, rede desativada, ausência de credenciais, limites e tempos de startup e parada observados |
+| Retorno | Digest anterior utilizável ou registro de primeira release pública, compatibilidade OKF comprovada, necessidade de restauração e resultado do ensaio isolado |
+
+## Etapa 4 — Reconciliar os metadados candidatos
+
+- [ ] Após homologar o digest, confirmar o remote do
+  `pblabs-mcp-index` antes de escrever no checkout autorizado.
+  Criar `servers/notes/server.json` com a origem canônica, o schema
+  pinado `2025-12-11` e um pacote OCI stdio
+  `docker.io/pbeanlabs/percival-notes-mcp@sha256:…` para o artefato
+  homologado. Em `server.json`, alinhar `name`, `version`,
+  `repository` e o identificador OCI com a ficha. Manter o pacote
+  sem argumentos para o entrypoint e sem variáveis obrigatórias.
+  Registrar a plataforma na extensão operacional e na ficha.
+- [ ] Em `pblabs.app.yaml` 0.2, manter `linux/amd64`,
+  `required_secrets: []`, `writable_data: true` e
+  `needs_network: false`. Declarar o único bind `/vault` como dado
+  obrigatório, gravável e definido pela instalação, sem caminho
+  específico de host. Vincular a ficha e a receita na entrada do
+  índice, com os efeitos das ferramentas, permissões, atualização e
+  restauração. Identificar os resultados legados de `lifecycle.observed`
+  como históricos e reconciliar os campos gerenciados com a prova do
+  Plano 18 quando disponível. Manter `manifest-approved`, sem
+  `approved_release` e fora de `catalog.yaml` neste ciclo.
+- [ ] Validar `server.json` diretamente contra o schema pinado,
+  conferir a coerência com o YAML e a ficha e executar
+  `python scripts/catalog.py --check` no índice. A validação
+  cruzada do gerador se aplica às entradas presentes em `catalog.yaml`.
+  Encaminhar o draft ao Plano 18 pela ficha. O loader atual do catálogo
+  aceita apenas entradas promovidas com `review.status: approved`
+  e `approved_release` correspondente à versão.
+
+[Contrato dos apps MCP](../../../positronic-bean-IaC/docs/mcp-app-contract.md) ·
+[Índice PBLabs](../../../pblabs-mcp-index/README.md) ·
+[Schema do servidor](../../../pblabs-mcp-index/schemas/server.schema.2025-12-11.json) ·
+[Gerador do índice](../../../pblabs-mcp-index/scripts/catalog.py) ·
+[Loader do Percival](../../../nanobot/nanobot/mcp_docker/catalog.py) ·
+[Distribuição do bundle](../../../positronic-apps/README.md)
+
+### Reconciliação com o broker atual
+
+Para a prova gerenciada do Plano 18, usar `mounts: []` no perfil do
+host e um único `app_mounts` em `/vault` com escrita. O broker já
+aplica rede, init, remoção de capabilities e `no-new-privileges`.
+Hoje ele não aplica raiz somente leitura nem cria o tmpfs privado de
+`/tmp` da receita direta. Registrar essa lacuna na ficha para o
+Plano 18 reconciliar os controles e verificar o perfil efetivo pelo
+gestor. O schema operacional atual não tem campos para esses dois
+controles.
+
+[Broker](../../../nanobot/nanobot/mcp_docker/broker.py) ·
+[Política de mounts](../../../nanobot/nanobot/mcp_docker/mount_policy.py) ·
+[Schema operacional](../../../pblabs-mcp-index/schemas/pblabs-mcp-app.schema.0.2.json)
+
+## Aceite
+
+- [ ] **Origem entregue.** O digest público da ficha foi construído,
+  examinado e publicado pelo fluxo compartilhado. A prova direta
+  demonstra protocolo, escrita e persistência em `/vault` com a
+  rede desativada. A restauração isolada preserva conteúdo, dono e
+  permissões. A fase 1 do Plano 18 referencia a ficha, e o draft do
+  índice aponta para a mesma imagem e o mesmo perfil.
+- [ ] **Integração no Percival.** O Plano 18 comprova o perfil pelo
+  gestor, inclusive leitura pelo agente, escrita sintética, recriação,
+  desativação, reativação e retorno com preservação do vault. O
+  Plano 19 incorpora o digest ao bundle atestado e verifica que uma
+  instalação limpa chega a **Pronto** e mantém o vault e o estado
+  desejado ao reaplicar ou trocar a composição. O Plano 20 comprova
+  a seleção explícita de um vault existente e a prontidão após o teste
+  da configuração efetiva. Registrar o digest e as referências das
+  provas gerenciadas na ficha.
