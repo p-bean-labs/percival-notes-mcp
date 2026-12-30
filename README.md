@@ -506,9 +506,12 @@ created by the script, owned by the container identity (`65532:65532`) and
 removed with the script. They never touch a real vault.
 
 On a host with the `docker` binary the canonical suite measures
-`114 passed, 4 skipped`; the four skips need the pinned image and disappear
+`115 passed, 4 skipped`; the four skips need the pinned image and disappear
 when `PERCIVAL_NOTES_TEST_IMAGE` and `NOTES_MCP_TEST_IMAGE` point at the
-pinned image ID (`118 passed, 0 skipped`).
+pinned image ID (`119 passed, 0 skipped`). A clean checkout without the local
+project state — the shape the CI runner sees — measures `114 passed, 5
+skipped`: the guard that reads the local mirror of the recipe is skipped
+there, and the versioned record of that decision is checked in the README.
 
 CI (`.github/workflows/ci.yml`) runs the canonical suite, builds the image for
 `linux/amd64`, checks the identity and privilege posture of the result

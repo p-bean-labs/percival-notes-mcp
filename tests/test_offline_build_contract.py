@@ -25,6 +25,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCKERFILE = REPO_ROOT / "Dockerfile"
 OFFLINE_DOCKERFILE = REPO_ROOT / "Dockerfile.offline"
@@ -34,6 +36,11 @@ MANIFEST = REPO_ROOT / "vendor" / "wheelhouse-manifest.json"
 LOCK = REPO_ROOT / "uv.lock"
 BOOTSTRAP_LOCK = REPO_ROOT / "uv-bootstrap-requirements.lock"
 BUILD_LOCK = REPO_ROOT / "uv-build-requirements.lock"
+README = REPO_ROOT / "README.md"
+# The recipe that names the Dockerfile lives in the host policy, not in the
+# repository; the project state is the local mirror of it and is not
+# versioned, so a clean checkout (CI) has no file to read.
+PROJECT_STATE = REPO_ROOT / ".positronic" / "project.json"
 
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
@@ -128,17 +135,30 @@ LOCAL_REFERENCE = (
 )
 
 
+@pytest.mark.skipif(
+    not PROJECT_STATE.exists(),
+    reason="the project state is not versioned; the recipe is a host setting",
+)
 def test_offline_variant_is_not_activated() -> None:
     """The versioned offline variant is built, not activated, until the owner says."""
-    project = json.loads(
-        (REPO_ROOT / ".positronic" / "project.json").read_text(encoding="utf-8")
-    )
+    project = json.loads(PROJECT_STATE.read_text(encoding="utf-8"))
     dockerfile = (
         project.get("operations", {}).get("image", {}).get("dockerfile") or "Dockerfile"
     )
     assert dockerfile != "Dockerfile.offline", (
         "the offline variant is built on demand, but the recipe must keep pointing "
         "at the networked Dockerfile until the owner activates it"
+    )
+
+
+def test_readme_states_that_the_offline_variant_is_not_activated() -> None:
+    """The versioned record of the decision, checked where every checkout sees it."""
+    readme = README.read_text(encoding="utf-8")
+    assert re.search(
+        r"recipe still points at the networked `Dockerfile`", readme
+    ), (
+        "the README must record that the canonical recipe keeps the networked "
+        "Dockerfile until the owner activates the offline variant"
     )
 
 

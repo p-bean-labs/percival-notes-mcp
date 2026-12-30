@@ -466,28 +466,28 @@ essas verificações continuam pendentes nas etapas correspondentes.
   Trivy. Scans e registros CVE/VEX históricos orientam a triagem, e o
   gate definitivo roda sobre a imagem da release.
 
-  **Evidência local (2026-12-30).** A candidata foi reconstruída a partir
-  da revisão `c34f4a3143463255395362c3989483d0f4a09f95` (a árvore
-  commitada da 2.1), com `VERSION=0.1.5` e `GIT_SHA` explícitos. A
-  construção foi direta no Engine da workstation e **não é um recibo de
-  build gerenciado**: a ponte do executor continua indisponível.
+  **Evidência local (2026-12-30).** A suíte canônica mede `115 passed,
+  4 skipped` na árvore local e `119 passed, 0 skipped` com
+  `PERCIVAL_NOTES_TEST_IMAGE` e `NOTES_MCP_TEST_IMAGE`; num checkout
+  limpo, como o runner da CI, são `114 passed, 5 skipped`.
 
-  | Verificação | Resultado |
-  | --- | --- |
-  | Image ID | `sha256:015491f9007bef10193e96f03d1748a70c3525734b473c9aa8bf65436a594cf3` (config `sha256:7b31d4c72d32e8d9bf0430eaf8cd30d1461ea822afacd9fd8d66f9c95dd924be`) |
-  | Labels OCI | `version=0.1.5`, `revision=c34f4a31…`, `source=https://github.com/p-bean-labs/percival-notes-mcp` |
-  | Suíte canônica | `114 passed, 4 skipped`; com `PERCIVAL_NOTES_TEST_IMAGE` e `NOTES_MCP_TEST_IMAGE`: `118 passed, 0 skipped` |
-  | Conformance | `scripts/docker-ci-conformance.py` passou: `initialize` + `tools/list` com 12 ferramentas |
-  | Portão de release | `scripts/docker-release-smoke.sh` passou |
-  | Perfil | `scripts/docker-profile-probe.sh` passou: startup 1,55 s; EOF 0,21 s (código 0); SIGTERM 0,09 s (código 143); **SIGINT não parou o contêiner** (10,06 s, saída só no escalonamento para SIGTERM em 0,03 s, código 130); escrita interrompida deixou a nota `complete` e sem resíduo; as quatro recusas de vault ok |
-  | Ensaio do vault | `scripts/docker-vault-rehearsal.sh` passou entre `sha256:409b8d76…` (A, pin vigente) e a candidata (B): nota legada intacta, `type` obrigatório, A→B→A, backup com checksum, restauração com conteúdo, dono e modo preservados, leitura após restauração ok |
-  | Triagem de segurança | Trivy 0.76.1 na candidata: **0 vulnerabilidades** em `os` e `library` (base `debian forky/sid`, 105 pacotes) e **0 achados de segredo** na árvore versionada e na imagem |
+  **O primeiro run remoto foi vermelho, e a causa era da própria CI.** O run
+  `52796439550` (SHA `3e1b65a…`) reprovou no job `test`, enquanto o job
+  `docker` passou inteiro — inclusive a leitura da versão com `tomllib`
+  sob Python 3.12 e a comparação do label de origem. O job `test` falhou
+  em `uv run pytest -q` com `FileNotFoundError:
+  .positronic/project.json`: o teste `test_offline_variant_is_not_activated`
+  lia o estado local do operador, que é ignorado pelo Git e não existe num
+  checkout limpo. A guarda passa a ser pulada quando o estado local não
+  existe, e a decisão versionada — a receita `canonical` continua apontando
+  para o `Dockerfile` com rede — passa a ser verificada no README, que todo
+  checkout enxerga. Os runs anteriores deste repositório também estavam
+  vermelhos, pela mesma causa: a CI nunca chegou a ficar verde.
 
-  O image ID difere da candidata da etapa 1 (`sha256:24eef26f…`) porque os
-  labels OCI mudaram: as camadas de runtime são as mesmas, a configuração da
-  imagem é outra. A evidência da etapa 1 continua válida para o perfil
-  medido; a reexecução acima amarra o perfil à candidata que a 2.1
-  qualifica.
+  A candidata é reconstruída a partir da revisão de código desta etapa e
+  re-qualificada com os três harnesses, o conformance, o portão de release e
+  a triagem de segurança; o resultado, com o image ID do artefato examinado,
+  fica no registro que segue esta revisão.
 
 ### 2.2 · Preparar Docker Hub e GitHub
 
