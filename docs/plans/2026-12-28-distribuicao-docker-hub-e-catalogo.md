@@ -53,9 +53,8 @@ e `linux/arm64` ficam para outro ciclo.
 - O AgentMail publicou e homologou `0.5.1` com GitHub Actions por tag.
   Deep Research e Khan Calendar adotam o mesmo SHA validado do workflow
   compartilhado. O Notes segue esse fluxo e começa pela preparação e
-  qualificação local. Push, configuração externa de GitHub ou Docker Hub,
-  publicação e atualização remota do índice dependem da autorização de
-  Bill para a ação correspondente.
+  qualificação local. As autorizações para esta release estão registradas
+  abaixo; a atualização remota do índice depende de autorização própria.
   [Padrão AgentMail](../../../percival-agentmail-mcp/docs/plans/2026-12-28-distribuicao-docker-hub-e-catalogo.md#padrão-para-os-mcps-oficiais) ·
   [Ficha do piloto](../../../percival-agentmail-mcp/docs/plans/ficha-agentmail-0.5.1.md)
 
@@ -63,6 +62,31 @@ A revisão de 2026-12-30 obteve 114 testes aprovados e 4 skips
 dependentes de imagem Docker. O smoke stdio do processo local também
 passou em vault temporário. A execução da receita com a candidata
 continua pendente.
+
+## Decisões de Bill para esta execução
+
+- Usar a versão `0.1.5` se a execução do plano não alterar o código do
+  servidor MCP; se alterá-lo, usar `0.1.6`. Verificar a disponibilidade
+  e a coerência das tags Git e OCI antes de criá-las. Se a versão aplicável
+  estiver ocupada por outro artefato, preservar as refs e definir outra
+  versão antes da publicação.
+- Seguir o padrão de proteção de tags do AgentMail, Deep Research e Khan
+  Calendar: confirmar imutabilidade das tags SemVer no Docker Hub. Se ela
+  não estiver disponível, implementar no fluxo compartilhado a verificação
+  inequívoca de ausência da tag no registry combinada com a serialização
+  antes de habilitar a publicação.
+- Autorizar a preparação do GitHub e do Docker Hub para esta release,
+  incluindo o alinhamento da origem canônica, a visibilidade e proteção
+  necessárias e o cadastro dos repository secrets conforme o padrão
+  compartilhado. Verificar os acessos e registrar as evidências sem expor
+  os valores dos secrets.
+- Autorizar o push da candidata ao repositório canônico após revisão e
+  testes locais, para obter CI verde no SHA exato da release.
+- Autorizar a criação e o envio da tag Git e a publicação automática da
+  imagem no Docker Hub após CI verde, revisão de segurança, confirmação
+  das tags e preparação do registry, respeitando os gates do plano.
+  Esta autorização não inclui a atualização remota do índice nem sua
+  promoção no catálogo.
 
 ## Etapa 1 — Perfil de execução e evidência local
 
@@ -159,11 +183,11 @@ docker run --pull=never --rm -i --init --network=none --user=65532:65532 \
 
 - [ ] Confirmar acesso à origem canônica prevista e alinhar o remote,
   os labels OCI de origem e documentação e as referências de
-  distribuição afetadas antes de fechar o SHA. Definir a versão da
-  primeira release após as mudanças da etapa 1. Alinhar `pyproject.toml`,
+  distribuição afetadas antes de fechar o SHA. Aplicar a regra de versão
+  registrada acima após as mudanças da etapa 1. Alinhar `pyproject.toml`,
   `uv.lock`, README e CHANGELOG com a versão que o servidor reporta.
   Usar tag Git `vX.Y.Z` e tag OCI `X.Y.Z`. Se a versão estiver
-  ocupada por outro artefato, escolher nova versão e preservar as refs.
+  ocupada por outro artefato, preservar as refs e definir outra versão.
 - [ ] Tornar a CI chamável por `workflow_call`. Criar
   `.github/workflows/release.yml` para tags de versão, com `qualify`
   chamando a CI local. Após seu sucesso, chamar
@@ -207,8 +231,8 @@ docker run --pull=never --rm -i --init --network=none --user=65532:65532 \
   habilitar a publicação.
 - [ ] Usar **Repository secrets** do Notes para `DOCKERHUB_USERNAME`
   (`pbeanlabs`) e `DOCKERHUB_TOKEN`, com o token compartilhado do
-  padrão AgentMail. O cadastro pode avançar em paralelo à CI, quando
-  autorizado. Conferir os nomes e registrar a evidência sem expor
+  padrão AgentMail. O cadastro pode avançar em paralelo à CI.
+  Conferir os nomes e registrar a evidência sem expor
   valores. A rotação atualiza os repositórios adotantes e a sessão
   Docker Hub do host Percival, conforme o piloto. O fluxo usa os gates
   automatizados e dispensa environment individual, revisores
