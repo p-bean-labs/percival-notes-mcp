@@ -532,14 +532,14 @@ essas verificações continuam pendentes nas etapas correspondentes.
 
 ### 2.2 · Preparar Docker Hub e GitHub
 
-- [ ] Confirmar o acesso ao repositório
+- [x] Confirmar o acesso ao repositório
   `docker.io/pbeanlabs/percival-notes-mcp`, a visibilidade pública e
   a imutabilidade das tags SemVer. O workflow fixado serializa releases
   por imagem e depende dessa proteção. Se o destino não a oferecer,
   implementar no fluxo compartilhado a verificação inequívoca de
   ausência da tag no registry, combinada com a serialização, antes de
   habilitar a publicação.
-- [ ] Usar **Repository secrets** do Notes para `DOCKERHUB_USERNAME`
+- [x] Usar **Repository secrets** do Notes para `DOCKERHUB_USERNAME`
   (`pbeanlabs`) e `DOCKERHUB_TOKEN`, com o token compartilhado do
   padrão AgentMail. Os nomes cadastrados foram vistos nas capturas de Bill;
   comprovar seu uso no fluxo sem expor valores. A rotação atualiza os
@@ -548,6 +548,23 @@ essas verificações continuam pendentes nas etapas correspondentes.
   automatizados e dispensa environment individual, revisores
   obrigatórios e proteção adicional de `main`.
   [Padrão e rotação no AgentMail](../../../percival-agentmail-mcp/docs/plans/2026-12-28-distribuicao-docker-hub-e-catalogo.md#padrão-para-os-mcps-oficiais)
+
+  **Evidência (2026-12-30).** Os repository secrets
+  `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` estão cadastrados no Notes.
+  O [run manual 52812927655](https://github.com/p-bean-labs/percival-notes-mcp/actions/runs/52812927655),
+  na revisão `e05948b582f8b92c886c2de6cfa310b2b8453776`, confirmou que
+  o usuário configurado é `pbeanlabs` e que a credencial recebe as ações
+  `pull`, `push` e `delete` sobre `pbeanlabs/percival-notes-mcp`, sem
+  expor os valores ou enviar imagem. A consulta anônima confirmou o
+  repositório público e a imutabilidade habilitada com regra `.*`; o token
+  do registry também informou essa regra, que cobre as tags SemVer. A CI
+  da mesma revisão passou no [run 52810573300](https://github.com/p-bean-labs/percival-notes-mcp/actions/runs/52810573300).
+
+  A prova confirma o uso e a autorização da credencial cadastrada, mas não
+  compara seu valor com o secret do AgentMail; o compartilhamento segue a
+  decisão e o cadastro do proprietário. O push efetivo e a comprovação do
+  fluxo completo de release ficam para a etapa 2.3. A rotação segue o
+  procedimento do piloto, incluindo os repositórios adotantes e o host.
 
 ### 2.3 · Publicar o artefato qualificado
 
