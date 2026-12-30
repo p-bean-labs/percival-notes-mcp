@@ -447,10 +447,10 @@ essas verificações continuam pendentes nas etapas correspondentes.
       "uv-bootstrap-requirements.lock": "be4e7ade23a01fd7f9a8fa998b398e39cea08e5f39b86cdfdc0f4c8175911646",
       "uv.lock": "bfa2efaaca798a8d0c65a4e15480090c300c7edb9428556725d1c6e343a85814"
     },
-    "image_id": "sha256:015491f9007bef10193e96f03d1748a70c3525734b473c9aa8bf65436a594cf3",
+    "image_id": "sha256:c839c3174c64ada9fc9209c33a7db4c1f5d519276516f9c456e45cbb5198df2d",
     "platform": "linux/amd64",
-    "revision": "c34f4a3143463255395362c3989483d0f4a09f95",
-    "source_sha": "c34f4a3143463255395362c3989483d0f4a09f95",
+    "revision": "5932c7cad99b9b9d39a96d7b3be25bda02772e92",
+    "source_sha": "5932c7cad99b9b9d39a96d7b3be25bda02772e92",
     "version": "0.1.5"
   }
   ```
@@ -484,10 +484,28 @@ essas verificações continuam pendentes nas etapas correspondentes.
   checkout enxerga. Os runs anteriores deste repositório também estavam
   vermelhos, pela mesma causa: a CI nunca chegou a ficar verde.
 
-  A candidata é reconstruída a partir da revisão de código desta etapa e
-  re-qualificada com os três harnesses, o conformance, o portão de release e
-  a triagem de segurança; o resultado, com o image ID do artefato examinado,
-  fica no registro que segue esta revisão.
+  **Evidência da candidata (2026-12-30).** A candidata foi reconstruída a
+  partir da revisão `5932c7cad99b9b9d39a96d7b3be25bda02772e92` (a árvore
+  commitada da 2.1), com `VERSION=0.1.5` e `GIT_SHA` explícitos. A
+  construção foi direta no Engine da workstation e **não é um recibo de
+  build gerenciado**: a ponte do executor continua indisponível.
+
+  | Verificação | Resultado |
+  | --- | --- |
+  | Artefato | image ID `sha256:c839c3174c64ada9fc9209c33a7db4c1f5d519276516f9c456e45cbb5198df2d`; config `sha256:9b2d73275ed74a2cf1515f2e07003f74fc428bd4f728e7931e841021a72421fc`; manifesto `linux/amd64` `sha256:af69f691d7defcac9341409fd137870aa3b068f239b8617bab2e4f59f1de3d39` |
+  | Labels OCI | `version=0.1.5`, `revision=5932c7ca…`, `source=https://github.com/p-bean-labs/percival-notes-mcp` |
+  | Suíte canônica | `115 passed, 4 skipped`; com `PERCIVAL_NOTES_TEST_IMAGE` e `NOTES_MCP_TEST_IMAGE`: `119 passed, 0 skipped`; num checkout limpo: `114 passed, 5 skipped` |
+  | Conformance | `scripts/docker-ci-conformance.py` passou: `initialize` + `tools/list` com 12 ferramentas |
+  | Portão de release | `scripts/docker-release-smoke.sh` passou |
+  | Perfil | `scripts/docker-profile-probe.sh` passou: startup 1,66 s; EOF 0,21 s (código 0); SIGTERM 0,09 s (código 143); **SIGINT não parou o contêiner** (10,03 s, saída só no escalonamento para SIGTERM em 0,03 s, código 130); escrita interrompida deixou a nota `complete` e sem resíduo; as quatro recusas de vault ok |
+  | Ensaio do vault | `scripts/docker-vault-rehearsal.sh` passou entre `sha256:409b8d76…` (A, pin vigente) e a candidata (B): nota legada intacta, `type` obrigatório, A→B→A, backup com checksum, restauração com conteúdo, dono e modo preservados, leitura após restauração ok |
+  | Triagem de segurança | Trivy 0.76.1 na candidata: **0 vulnerabilidades** em `os` e `library` (base `debian forky/sid`) e **0 achados de segredo** na árvore versionada e na imagem |
+
+  O image ID local não é o digest publicado: a imagem não é reproduzível
+  byte a byte e o build local carrega um manifesto de atestação. O que amarra
+  a candidata ao código é o label `revision`, que carrega o SHA da revisão
+  examinada. A comparação entre o artefato publicado e o que passou pelos
+  gates é feita no próprio job de publicação, pelo digest e pelo image ID.
 
 ### 2.2 · Preparar Docker Hub e GitHub
 
