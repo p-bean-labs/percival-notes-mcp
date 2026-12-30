@@ -568,12 +568,12 @@ essas verificações continuam pendentes nas etapas correspondentes.
 
 ### 2.3 · Publicar o artefato qualificado
 
-- [ ] Com autorização de publicação, CI verde, registry e secrets
+- [x] Com autorização de publicação, CI verde, registry e secrets
   prontos, confirmar a situação das tags Git e OCI. Diagnosticar
   falhas de consulta antes de prosseguir. Criar a tag anotada no SHA
   exato e enviar somente essa ref. Registrar o SHA apontado pela tag
   remota e a URL do run `Release`.
-- [ ] O job `publish` constrói a candidata `linux/amd64` com
+- [x] O job `publish` constrói a candidata `linux/amd64` com
   `VERSION` e `GIT_SHA`, verifica a identidade OCI, roda o smoke do
   Notes e gera manifesto de build, SBOM CycloneDX e relatórios Trivy.
   Aplicar os scans de segredos do repositório e da imagem e o gate
@@ -581,19 +581,44 @@ essas verificações continuam pendentes nas etapas correspondentes.
   achados sem correção (`ignore-unfixed: false`). Registrar scanner,
   banco quando disponível, data, achados, SHA e image ID. Corrigir
   bloqueios e requalificar a candidata antes da publicação.
-- [ ] Após os gates, enviar a própria imagem examinada, sem
+- [x] Após os gates, enviar a própria imagem examinada, sem
   reconstrução. Reconciliar o digest retornado pelo push com o da
   tag pública, registrar o digest do manifesto `linux/amd64` e o
   image ID da configuração e verificar a atestação GitHub para o
   digest publicado e a origem canônica. Preservar
   `release-record.json`, `registry-manifest.json`, manifesto de
   build, SBOM e relatórios em `release-evidence-<SHA>`.
-- [ ] O job `verify` faz pull anônimo em Engine limpo com
+- [x] O job `verify` faz pull anônimo em Engine limpo com
   `DOCKER_CONFIG` vazio, por digest e plataforma, compara o image ID
   com o da imagem examinada e repete o smoke. Preservar
   `verify-record.json` em `release-verification-<SHA>`. Para HTTP
   429, o fluxo faz até quatro tentativas no mesmo digest, com pausas
   de 30/60/90 s. Erro de acesso ou manifesto ausente exige diagnóstico.
+
+  **Evidência (2026-12-30).** A tag anotada `v0.1.5` aponta para
+  `41034bd9447ac5a53d1a33cb9b39ea7f5117b107`; antes do envio, a tag
+  Git estava ausente e a consulta da tag OCI retornou HTTP 404. A
+  [CI de main 52813211029](https://github.com/p-bean-labs/percival-notes-mcp/actions/runs/52813211029)
+  passou nesse SHA. O [run Release 52813404599](https://github.com/p-bean-labs/percival-notes-mcp/actions/runs/52813404599)
+  concluiu `qualify`, `publish` e `verify` com sucesso.
+
+  | Identidade e prova | Resultado |
+  | --- | --- |
+  | Imagem | `docker.io/pbeanlabs/percival-notes-mcp:0.1.5` (`linux/amd64`) |
+  | Digest publicado e manifesto da plataforma | `sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c` |
+  | Image ID da candidata e do pull | `sha256:fbb3321a6e0e08673c578bd5d12e459cefda551b0e89837a5c2b50f6cb6091e5` |
+  | Gates | Identidade OCI e smoke aprovados; Trivy `0.76.1`, zero vulnerabilidades reportadas e scans de segredos do repositório e da imagem aprovados; gate HIGH/CRITICAL aprovado, incluindo achados sem correção |
+  | Publicação | A própria candidata examinada foi enviada; o digest da tag pública foi reconciliado com o digest do push |
+  | Atestação | Criada no run e verificada para o digest e SHA acima com `gh attestation verify`, repositório de origem `p-bean-labs/percival-notes-mcp` e assinante reutilizável `p-bean-labs/percival-agentmail-mcp` |
+  | Verificação | Pull anônimo por digest na primeira tentativa, mesmo image ID e smoke aprovado |
+
+  O manifesto registra as duas bases por digest e os dois locks; os
+  relatórios, SBOM, `release-record.json`, `registry-manifest.json` e
+  manifesto estão no artefato `release-evidence-41034bd9447ac5a53d1a33cb9b39ea7f5117b107`.
+  O `verify-record.json` está em `release-verification-41034bd9447ac5a53d1a33cb9b39ea7f5117b107`.
+  Ambos pertencem ao run de release e expiram em 2027-03-30; a etapa 3
+  preservará os registros sanitizados além desse prazo. A versão do banco
+  do Trivy não consta em `trivy-version.txt`.
 
 Se o push concluir e uma etapa posterior falhar, registrar **publicada,
 homologação pendente**. Recuperar a atestação, o pull ou a evidência
