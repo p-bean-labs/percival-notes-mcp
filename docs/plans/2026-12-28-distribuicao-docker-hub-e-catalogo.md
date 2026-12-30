@@ -721,12 +721,20 @@ controles.
 
 ## Aceite
 
-- [ ] **Origem entregue.** O digest público da ficha foi construído,
+- [x] **Origem entregue.** O digest público da ficha foi construído,
   examinado e publicado pelo fluxo compartilhado. A prova direta
   demonstra protocolo, escrita e persistência em `/vault` com a
   rede desativada. A restauração isolada preserva conteúdo, dono e
   permissões. A fase 1 do Plano 18 referencia a ficha, e o draft do
   índice aponta para a mesma imagem e o mesmo perfil.
+
+  **Revisão final local (2026-12-30):** os 14 arquivos do manifesto de
+  evidências passaram na verificação dos checksums; os metadados candidatos
+  versionados aqui coincidem com os do índice local e apontam ao digest da
+  ficha. A referência na fase 1 do Plano 18 foi conferida. A disponibilidade
+  remota da referência e dos metadados depende do envio dos commits dos
+  respectivos repositórios; a atualização remota do índice não integra esta
+  entrega. A integração pelo gestor permanece no aceite seguinte.
 - [ ] **Integração no Percival.** O Plano 18 comprova o perfil pelo
   gestor, inclusive leitura pelo agente, escrita sintética, recriação,
   desativação, reativação e retorno com preservação do vault. O
