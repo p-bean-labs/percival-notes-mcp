@@ -1,0 +1,103 @@
+name: Release registry check
+
+# Manual proof that the two repository secrets exist and that the
+# credential they carry authorizes the shared Docker Hub account against
+# the target repository. No value is printed and no image is pushed: the
+# registry reports the actions granted to the credential, which is the
+# same check the rotation procedure performs before a release.
+#
+# The account name is public; the token never leaves the runner.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Secrets present, credential authorized, target public and immutable
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Check that both secrets are registered
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DOCKERHUB_USERNAME:-}" ] || [ -z "${DOCKERHUB_TOKEN:-}" ]; then
+            echo "::error::DOCKERHUB_USERNAME and DOCKERHUB_TOKEN must be registered as repository secrets"
+            exit 1
+          fi
+          if [ "$DOCKERHUB_USERNAME" != "pbeanlabs" ]; then
+            echo "::error::the shared Docker Hub account is pbeanlabs, got '$DOCKERHUB_USERNAME'"
+            exit 1
+          fi
+          echo "account: $DOCKERHUB_USERNAME"
+
+      - name: Check the granted registry actions without pushing
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          TARGET: pbeanlabs/percival-notes-mcp
+        run: |
+          set -euo pipefail
+          # The credential goes through a file with restrictive permissions so
+          # it never appears in the process list.
+          umask 077
+          config=$(mktemp)
+          trap 'rm -f "$config"' EXIT
+          printf 'user = "%s:%s"\n' "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN" > "$config"
+          response=$(curl -sS --config "$config" \
+            "https://auth.docker.io/token?service=registry.docker.io&scope=repository:${TARGET}:pull,push,delete")
+          rm -f "$config"
+          printf '%s' "$response" | python3 -c '
+          import base64
+          import json
+          import os
+          import sys
+
+          payload = json.load(sys.stdin)
+          token = payload.get("access_token") or payload.get("token") or ""
+          if not token:
+              raise SystemExit("the registry did not issue a token for the credential")
+          claims = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
+          target = os.environ["TARGET"]
+          for entry in claims.get("access", []):
+              if entry.get("name") == target:
+                  actions = sorted(entry.get("actions", []))
+                  rules = entry.get("parameters", {}).get("immutable_tags")
+                  print(f"granted actions on {target}: {actions}")
+                  print(f"immutable tag rules enforced by the registry: {rules}")
+                  if "push" not in actions:
+                      raise SystemExit("the credential cannot push to the target repository")
+                  if not rules:
+                      raise SystemExit("the registry does not enforce immutable tags on the target")
+                  sys.exit(0)
+          raise SystemExit(f"the registry granted no access to {target}")
+          '
+
+      - name: Check that the target repository is public and immutable
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import json
+          import urllib.error
+          import urllib.request
+
+          url = "https://hub.docker.com/v2/repositories/pbeanlabs/percival-notes-mcp/"
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as error:
+              raise SystemExit(
+                  f"the target repository is not readable anonymously: HTTP {error.code}"
+              )
+          if data.get("is_private") is not False:
+              raise SystemExit("the target repository is not public")
+          immutable = data.get("immutable_tags_settings") or {}
+          if immutable.get("enabled") is not True:
+              raise SystemExit("tag immutability is not enabled on the target repository")
+          print("target: public | immutable tags:", json.dumps(immutable.get("rules")))
+          PYTHON
