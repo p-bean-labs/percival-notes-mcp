@@ -181,11 +181,14 @@ examinado, de modo que a evidência fica ligada ao próprio artefato.
   (`note_state: complete`, 900 042 bytes, sem resíduo `.notes-*`), a nota
   vizinha ficou intacta e o código foi **143**.
 
-  **Consequência para o Plano 18:** o prazo de parada precisa ser ancorado
-  em SIGTERM, com escalonamento. SIGINT sozinho deixa o contêiner no ar e
-  não pode ser o sinal de parada do gestor. O harness histórico
-  (`tests/test_docker_lifecycle.py`) foi mantido intacto; os ensaios novos
-  usam contêineres e nomes próprios e encerram sem remoção forçada.
+  **Consequência para o
+  [Plano 18](../../../nanobot/docs/plans/18-2026-12-28-percival-runtime-mcps-incluidos.md):**
+  o prazo de parada precisa ser ancorado em SIGTERM, com escalonamento.
+  SIGINT sozinho deixa o contêiner no ar e não pode ser o sinal de parada do
+  gestor. O harness histórico (`tests/test_docker_lifecycle.py`) foi mantido
+  intacto; os ensaios novos usam contêineres e nomes próprios e encerram sem
+  remoção forçada. Os dois achados foram registrados no Plano 18 em
+  2026-12-30, na fase 1 e na linha do Notes da fase 4.
 - [x] **Provisionar o vault de teste.** Identificar caminho e dono da
   fixture antes de montá-la. Usar uma raiz sintética vazia, gravável por
   `65532:65532` ou ACL equivalente. Exercitar uma origem de bind
