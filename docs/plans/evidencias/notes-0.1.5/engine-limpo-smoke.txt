@@ -1,0 +1,82 @@
+docker-release-smoke: image=docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c id=sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c
+docker-release-smoke: fixture=<fixture-descartavel> owner=65532:65532
+{
+  "count": 12,
+  "exit_code_after_eof": 0,
+  "image": "docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c",
+  "note": {
+    "bytes": 99,
+    "gid": 65532,
+    "mode": "0o600",
+    "uid": 65532
+  },
+  "prompts": [
+    "notes_create_concept",
+    "notes_research_and_link"
+  ],
+  "read_envelope": true,
+  "recreated": true,
+  "resources": [
+    "notes://guide/okf-v0.2"
+  ],
+  "search": [
+    "release-smoke.md"
+  ],
+  "server_name": "Percival Notes MCP",
+  "server_version": "0.1.5",
+  "startup_seconds": 1.505,
+  "stats": {
+    "last_modified_note": "",
+    "most_used_tags": {},
+    "total_notes": 0,
+    "total_tags": 0,
+    "unreadable_files": 0,
+    "unreadable_paths": []
+  },
+  "stderr_is_diagnostic": true,
+  "tools": [
+    "notes_get_backlinks",
+    "notes_get_stats",
+    "notes_get_status",
+    "notes_glob",
+    "notes_list_tags",
+    "notes_mkdir",
+    "notes_read",
+    "notes_read_multiple",
+    "notes_rm",
+    "notes_rmdir",
+    "notes_search",
+    "notes_write"
+  ],
+  "version": "0.1.5"
+}
+{
+  "capabilities": "none",
+  "environment": [
+    "HOME",
+    "HOSTNAME",
+    "LC_CTYPE",
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED"
+  ],
+  "gid": 65532,
+  "interfaces": [
+    "lo"
+  ],
+  "no_new_privileges": true,
+  "pid1": "docker-init",
+  "root_read_only": true,
+  "tmpfs": [
+    "rw",
+    "nosuid",
+    "nodev",
+    "noexec",
+    "relatime",
+    "size=65536k",
+    "inode64",
+    "huge=advise"
+  ],
+  "uid": 65532
+}
+docker-release-smoke: passed for docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c (version 0.1.5)

@@ -65,14 +65,22 @@ pull anônimo e repetiu o smoke: `initialize`, 12 schemas, recurso e prompts,
 leitura segura, escrita, busca e persistência após recriação, com o mesmo
 ID de configuração examinado no build.
 
-Em Linux, Engine 29.10.1 com driver `overlayfs` e `DOCKER_CONFIG` vazio, o
-pull anônimo pela referência `tag@digest` passou. Algumas camadas já
-existiam no Engine: esta prova não demonstra Engine sem cache. Neste
-armazenamento, `docker image inspect` apresenta o digest do manifesto como
-`.Id`; o ID da configuração acima é o registrado no build e confirmado no
-pull da CI. Os ensaios locais de perfil e vault usaram o digest publicado,
-com fixtures sintéticas descartáveis. Os registros sanitizados, o SBOM,
-os resultados e seus hashes estão em [evidências 0.1.5](evidencias/notes-0.1.5/SHA256SUMS).
+Em fixture Percival Docker-in-Docker Linux 29.10.1, com `overlayfs`,
+armazenamento novo, nenhum contêiner ou imagem e `DOCKER_CONFIG` vazio, o
+pull anônimo por `tag@digest` para `linux/amd64` baixou as camadas e
+confirmou o digest. Neste armazenamento, `docker image inspect` apresenta
+o digest do manifesto como `.Id`; o ID da configuração acima é o registrado
+no build e confirmado no pull da CI. Smoke, controles efetivos, lifecycle
+e recuperação foram repetidos nesse Engine com vaults sintéticos. No novo
+ensaio, startup levou 1,516 s, EOF 0,214 s e SIGTERM 0,092 s; SIGINT
+continuou exigindo escalonamento. A fixture e seu volume anônimo foram
+removidos. Os registros sanitizados, o SBOM, os resultados e seus hashes
+estão em [evidências 0.1.5](evidencias/notes-0.1.5/SHA256SUMS).
+
+O ensaio de recuperação nesse Engine usou a imagem publicada em ambas as
+posições A e B para testar recriação e restauração; não constitui uma troca
+entre versões. O ensaio anterior com duas imagens distintas permanece a
+evidência do retorno entre a release e a imagem local anterior.
 
 O ensaio leu nota legada sem reescrita, verificou `type` obrigatório e as
 regras de `index.md` e `log.md`; backup e restauração preservaram checksum,

@@ -1,0 +1,9 @@
+2026-12-30 — Fixture Percival Docker-in-Docker descartável
+Imagem do Engine: docker:29.10.1-dind@sha256:7cf9bd36769c77fbcdad6eb3d272dff7036ce951202b264ff24918e361d68671
+ID do Engine: 78878d80-c2a7-4ccd-b072-bb618e0b9ebe
+Servidor: Docker Engine 29.10.1, linux/amd64; driver overlayfs; armazenamento /var/lib/docker em volume novo e exclusivo.
+Antes do pull: docker images --all e docker container ls -a vazios; DOCKER_CONFIG criado vazio.
+Comando: docker pull --platform linux/amd64 docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c
+Resultado: aquisição anônima concluída; camadas baixadas; digest sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c.
+Inspect: .Id=sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c; linux/amd64; RepoDigests contém o mesmo digest.
+Container externo sem portas publicadas, sem socket do host e sem bind do vault; parado e removido com o volume anônimo ao fim.
