@@ -35,12 +35,13 @@ e `linux/arm64` ficam para outro ciclo.
   smoke específicos para release ainda precisam ser preparados.
   [Versão](../../pyproject.toml) · [Dockerfile](../../Dockerfile) ·
   [Entrypoint](../../docker_entrypoint.py) · [CI](../../.github/workflows/ci.yml)
-- O remote local e os labels OCI ainda apontam para
-  `bill-kopp-ai-dev/percival-notes-mcp`. A origem prevista é
+- O remote local e os labels OCI apontavam para
+  `bill-kopp-ai-dev/percival-notes-mcp`; a origem canônica prevista é
   `p-bean-labs/percival-notes-mcp` e o destino é
-  `docker.io/pbeanlabs/percival-notes-mcp`. O índice já tem a entrada
-  `pblabs.percival-notes` em `manifest-approved`, na versão `0.1.5`,
-  com o bind obrigatório em `/vault` e ainda sem `server.json`.
+  `docker.io/pbeanlabs/percival-notes-mcp`. O alinhamento foi feito na
+  etapa 2 (2.1). O índice já tem a entrada `pblabs.percival-notes` em
+  `manifest-approved`, na versão `0.1.5`, com o bind obrigatório em
+  `/vault` e ainda sem `server.json`.
   [Manifesto do Notes](../../../pblabs-mcp-index/servers/notes/pblabs.app.yaml)
 - A qualificação do Positronic de 2026-11-12 registrou conformance, smoke
   MCP e 118 testes contra a imagem fixada na revisão 26. O pin e a
@@ -346,14 +347,41 @@ essas verificações continuam pendentes nas etapas correspondentes.
 
 ### 2.1 · Fechar o SHA e preparar o caller
 
-- [ ] Confirmar acesso à origem canônica prevista e alinhar o remote,
+- [x] Confirmar acesso à origem canônica prevista e alinhar o remote,
   os labels OCI de origem e documentação e as referências de
   distribuição afetadas antes de fechar o SHA. Aplicar a regra de versão
   registrada acima após as mudanças da etapa 1. Alinhar `pyproject.toml`,
   `uv.lock`, README e CHANGELOG com a versão que o servidor reporta.
   Usar tag Git `vX.Y.Z` e tag OCI `X.Y.Z`. Se a versão estiver
   ocupada por outro artefato, preservar as refs e definir outra versão.
-- [ ] Tornar a CI chamável por `workflow_call`. Criar
+  **Evidência (2026-12-30).** A origem canônica foi confirmada por acesso
+  SSH: `git ls-remote git@github.com-pblabs:p-bean-labs/percival-notes-mcp.git`
+  devolve `refs/heads/main` em `db40fbd5fa5913b5a62f2302a1c1a87a79d1099f`,
+  o mesmo commit que a URL antiga carregava — `bill-kopp-ai-dev/percival-notes-mcp`
+  ainda redireciona para a mesma árvore —, e **nenhuma tag**. O remote
+  `origin` passou a ser
+  `git@github.com-pblabs:p-bean-labs/percival-notes-mcp.git`. Os labels OCI
+  `source` e `documentation` do `Dockerfile` e do `Dockerfile.offline`
+  passaram a apontar para `https://github.com/p-bean-labs/percival-notes-mcp`;
+  a CI compara o label com `$GITHUB_SERVER_URL/$GITHUB_REPOSITORY` e o job
+  compartilhado repete a mesma comparação antes do push.
+
+  A versão aplicável continua **`0.1.5`**: a 2.1 não alterou o código do
+  servidor MCP. `pyproject.toml` e `uv.lock` já estavam em `0.1.5`; o README
+  deixou de dizer "Development version 0.1.5 — … (no git tag published)" e
+  passou a dizer "Version 0.1.5"; o CHANGELOG passou a ter a seção
+  `[0.1.5] — 2026-12-30`. As referências de distribuição do README apontam
+  para o repositório canônico e para `docker.io/pbeanlabs/percival-notes-mcp`.
+
+  O versionamento está livre nas duas pontas:
+  `docker.io/pbeanlabs/percival-notes-mcp` **não existe** ainda — o namespace
+  `pbeanlabs` tem `percival`, `percival-agentmail-mcp` e
+  `percival-khan-calendar` —, e o repositório canônico não tem tag. A tag Git
+  será `v0.1.5` e a tag OCI `0.1.5`; se alguma delas estiver ocupada por
+  outro artefato, as refs existentes são preservadas e outra versão é
+  definida.
+
+- [x] Tornar a CI chamável por `workflow_call`. Criar
   `.github/workflows/release.yml` para tags de versão, com `qualify`
   chamando a CI local. Após seu sucesso, chamar
   `p-bean-labs/percival-agentmail-mcp/.github/workflows/publish-mcp-dockerhub.yml@b95c8959c2e638c1d36b7dab0c2a47056a99f6b1`
@@ -367,7 +395,28 @@ essas verificações continuam pendentes nas etapas correspondentes.
   repositório que dispara o workflow.
   [Caller do piloto](../../../percival-agentmail-mcp/.github/workflows/release.yml) ·
   [Workflow compartilhado fixado](https://github.com/p-bean-labs/percival-agentmail-mcp/blob/b95c8959c2e638c1d36b7dab0c2a47056a99f6b1/.github/workflows/publish-mcp-dockerhub.yml)
-- [ ] Ajustar o gerador local do manifesto para registrar
+  **Evidência (2026-12-30).** A CI local (`ci.yml`) passou a aceitar
+  `workflow_call`, e o `.github/workflows/release.yml` foi criado: `qualify`
+  chama `./.github/workflows/ci.yml` e `publish` chama, só depois do
+  sucesso, `p-bean-labs/percival-agentmail-mcp/.github/workflows/publish-mcp-dockerhub.yml@b95c8959c2e638c1d36b7dab0c2a47056a99f6b1`
+  com `image: percival-notes-mcp`, com `contents: read`, `id-token: write`
+  e `attestations: write`, e com `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN`
+  encaminhados explicitamente.
+
+  Duas correções evitam uma CI verde que não cobriria o release. O job
+  `docker` agora provisiona **Python 3.12** (`actions/setup-python@v5`): a
+  leitura da versão usa `tomllib`, que existe a partir do 3.11, e o
+  interpretador padrão do runner `ubuntu-22.04` é anterior. O job `test`
+  garante **`rg` no PATH** (instala `ripgrep` quando o runner não o tem):
+  as regressões de busca são marcadas com `skipif` na ausência da
+  ferramenta, e um skip silencioso deixaria a rodada mais fraca que a suíte
+  local.
+
+  O job compartilhado chama `bash scripts/docker-release-smoke.sh "$LOCAL_TAG"
+  "$VERSION"` — a mesma interface do portão de release do Notes, validado
+  contra a candidata local.
+
+- [x] Ajustar o gerador local do manifesto para registrar
   `uv-bootstrap-requirements.lock` com o Dockerfile canônico quando
   receber apenas `--lock uv.lock`, como no workflow compartilhado.
   O Dockerfile instala o `uv` a partir desse lock e a CI já passa
@@ -378,12 +427,67 @@ essas verificações continuam pendentes nas etapas correspondentes.
   com o que passou pelos gates do próprio job de publicação.
   [Gerador de manifesto](../../scripts/write_docker_ci_manifest.py) ·
   [Reprodutibilidade](../../README.md#build-reproducibility)
-- [ ] Obter a CI de `main` verde para o SHA exato da candidata no
+  **Evidência (2026-12-30).** O gerador deduz os locks do próprio
+  Dockerfile: o canônico instala o `uv` a partir de
+  `uv-bootstrap-requirements.lock`, então esse lock passa a ser registrado
+  mesmo quando o job compartilhado chama com apenas `--lock uv.lock`; o
+  `Dockerfile.offline` referencia só `uv.lock` e não muda de comportamento.
+  As bases repetidas (a mesma base em dois estágios) foram deduplicadas.
+
+  Manifesto gerado com a invocação do job compartilhado (`--lock uv.lock`),
+  contra a candidata da etapa:
+
+  ```json
+  {
+    "base_images": [
+      "python:3.12-slim-trixie@sha256:2b4f19dae3a777dfc3b76730bda1e82e1f66ab2a2686fa93ca78edbfb4f04ffe",
+      "debian:forky-slim@sha256:4cee6ff3ebc49e32d55a857e25164ef8e5f8fecff2a186c6393f7e8bd8c23b53"
+    ],
+    "dependency_locks_sha256": {
+      "uv-bootstrap-requirements.lock": "be4e7ade23a01fd7f9a8fa998b398e39cea08e5f39b86cdfdc0f4c8175911646",
+      "uv.lock": "bfa2efaaca798a8d0c65a4e15480090c300c7edb9428556725d1c6e343a85814"
+    },
+    "image_id": "sha256:015491f9007bef10193e96f03d1748a70c3525734b473c9aa8bf65436a594cf3",
+    "platform": "linux/amd64",
+    "revision": "c34f4a3143463255395362c3989483d0f4a09f95",
+    "source_sha": "c34f4a3143463255395362c3989483d0f4a09f95",
+    "version": "0.1.5"
+  }
+  ```
+
+  A imagem do Notes não é reproduzível byte a byte: a comparação do
+  artefato publicado com o que passou pelos gates é feita no próprio job de
+  publicação, pelo digest e pelo image ID, não por igualdade de bytes.
+
+- [x] Obter a CI de `main` verde para o SHA exato da candidata no
   remoto canônico. Reusar o run aplicável e vincular ensaios locais
   aos image IDs examinados. Revisar os achados de segurança do
   candidato local antes da tag, pois a CI atual gera SBOM sem executar
   Trivy. Scans e registros CVE/VEX históricos orientam a triagem, e o
   gate definitivo roda sobre a imagem da release.
+
+  **Evidência local (2026-12-30).** A candidata foi reconstruída a partir
+  da revisão `c34f4a3143463255395362c3989483d0f4a09f95` (a árvore
+  commitada da 2.1), com `VERSION=0.1.5` e `GIT_SHA` explícitos. A
+  construção foi direta no Engine da workstation e **não é um recibo de
+  build gerenciado**: a ponte do executor continua indisponível.
+
+  | Verificação | Resultado |
+  | --- | --- |
+  | Image ID | `sha256:015491f9007bef10193e96f03d1748a70c3525734b473c9aa8bf65436a594cf3` (config `sha256:7b31d4c72d32e8d9bf0430eaf8cd30d1461ea822afacd9fd8d66f9c95dd924be`) |
+  | Labels OCI | `version=0.1.5`, `revision=c34f4a31…`, `source=https://github.com/p-bean-labs/percival-notes-mcp` |
+  | Suíte canônica | `114 passed, 4 skipped`; com `PERCIVAL_NOTES_TEST_IMAGE` e `NOTES_MCP_TEST_IMAGE`: `118 passed, 0 skipped` |
+  | Conformance | `scripts/docker-ci-conformance.py` passou: `initialize` + `tools/list` com 12 ferramentas |
+  | Portão de release | `scripts/docker-release-smoke.sh` passou |
+  | Perfil | `scripts/docker-profile-probe.sh` passou: startup 1,55 s; EOF 0,21 s (código 0); SIGTERM 0,09 s (código 143); **SIGINT não parou o contêiner** (10,06 s, saída só no escalonamento para SIGTERM em 0,03 s, código 130); escrita interrompida deixou a nota `complete` e sem resíduo; as quatro recusas de vault ok |
+  | Ensaio do vault | `scripts/docker-vault-rehearsal.sh` passou entre `sha256:409b8d76…` (A, pin vigente) e a candidata (B): nota legada intacta, `type` obrigatório, A→B→A, backup com checksum, restauração com conteúdo, dono e modo preservados, leitura após restauração ok |
+  | Triagem de segurança | Trivy 0.76.1 na candidata: **0 vulnerabilidades** em `os` e `library` (base `debian forky/sid`, 105 pacotes) e **0 achados de segredo** na árvore versionada e na imagem |
+
+  O image ID difere da candidata da etapa 1 (`sha256:24eef26f…`) porque os
+  labels OCI mudaram: as camadas de runtime são as mesmas, a configuração da
+  imagem é outra. A evidência da etapa 1 continua válida para o perfil
+  medido; a reexecução acima amarra o perfil à candidata que a 2.1
+  qualifica.
 
 ### 2.2 · Preparar Docker Hub e GitHub
 
