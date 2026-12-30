@@ -628,6 +628,14 @@ as refs publicadas.
 
 ## Etapa 3 — Homologar a origem e entregar a ficha
 
+Em 2026-12-30, os ensaios complementares de perfil e recuperação passaram
+para o digest publicado, e a [ficha de origem 0.1.5](ficha-notes-0.1.5.md)
+registra a identidade, a receita, os resultados e a evidência durável. O
+pull anônimo por `tag@digest` usou Engine 29.10.1 com `DOCKER_CONFIG` vazio,
+mas reutilizou camadas: uma prova em Engine sem cache continua pendente.
+A fase 1 do Plano 18 referencia a ficha. A reconciliação com a etapa 4
+continua necessária antes de fechar a entrega.
+
 - [ ] Homologar o digest publicado com a receita direta da etapa 1.
   Reusar a prova do job `verify` quando ela cobrir o mesmo artefato,
   perfil e Engine requerido. Para as lacunas, usar a fixture Linux

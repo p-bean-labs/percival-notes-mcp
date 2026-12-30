@@ -1,0 +1,13 @@
+{
+  "image_id": "sha256:fbb3321a6e0e08673c578bd5d12e459cefda551b0e89837a5c2b50f6cb6091e5",
+  "license": "MIT",
+  "platform": "linux/amd64",
+  "platform_manifest_digest": "sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c",
+  "published_digest": "sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c",
+  "repository": "docker.io/pbeanlabs/percival-notes-mcp",
+  "revision": "41034bd9447ac5a53d1a33cb9b39ea7f5117b107",
+  "source_commit": "41034bd9447ac5a53d1a33cb9b39ea7f5117b107",
+  "tag": "0.1.5",
+  "version": "0.1.5",
+  "workflow_run": "https://github.com/p-bean-labs/percival-notes-mcp/actions/runs/52813404599"
+}

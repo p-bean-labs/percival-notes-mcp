@@ -1,0 +1,56 @@
+docker-vault-rehearsal: image_a=docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c id_a=sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c
+docker-vault-rehearsal: image_b=sha256:409b8d76909ab5d0617aba0e633713b976b27c95b029397df2231e5ccfc18aab id_b=sha256:409b8d76909ab5d0617aba0e633713b976b27c95b029397df2231e5ccfc18aab
+docker-vault-rehearsal: vault=<fixture-descartavel>/vault owner=65532:65532
+{
+  "image_a": "docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c",
+  "image_b": "sha256:409b8d76909ab5d0617aba0e633713b976b27c95b029397df2231e5ccfc18aab",
+  "legacy": {
+    "mode": "0o600",
+    "sha256": "3da45690cd80828a03e7a3b7dbf19acf82e8f8c6a70d0d023f62ee7d09063511",
+    "uid": 65532
+  },
+  "legacy_unchanged": true,
+  "reserved_documents": true,
+  "round_trip": [
+    "A",
+    "B",
+    "A"
+  ],
+  "type_is_mandatory": true
+}
+vault-backup: archive=20261230T184207Z-rehearsal.tar files=5
+vault-backup: manifest=20261230T184207Z-rehearsal.tar.manifest checksum=20261230T184207Z-rehearsal.tar.sha256
+ARCHIVE=/work/backups/20261230T184207Z-rehearsal.tar
+ARCHIVE_SHA=fbde8ff339533d06186093445ae2efc124828527ed2d06c01a2833b9b70ed142
+MANIFEST_OWNER=65532:65532
+MANIFEST_MODE=600
+vault-restore: checksum ok (20261230T184207Z-rehearsal.tar)
+vault-restore: verified files=5 content_failures=0 owner_failures=0
+vault-restore: restored /work/restored/vault (uid 65532 gid 65532); read-after-restore ok
+RESTORED_UID=65532
+RESTORED_GID=65532
+RESTORED_MODE=600
+RESTORED_SHA=3da45690cd80828a03e7a3b7dbf19acf82e8f8c6a70d0d023f62ee7d09063511
+ORIGINAL_SHA=3da45690cd80828a03e7a3b7dbf19acf82e8f8c6a70d0d023f62ee7d09063511
+{
+  "notes": [
+    "from-a.md",
+    "from-b.md",
+    "index.md",
+    "legacy.md",
+    "log.md"
+  ],
+  "stats": {
+    "last_modified_note": "from-b.md",
+    "most_used_tags": {
+      "legacy": 1,
+      "round-trip": 2
+    },
+    "total_notes": 5,
+    "total_tags": 2,
+    "unreadable_files": 0,
+    "unreadable_paths": []
+  },
+  "write_probe": "ok"
+}
+docker-vault-rehearsal: passed for docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c and sha256:409b8d76909ab5d0617aba0e633713b976b27c95b029397df2231e5ccfc18aab

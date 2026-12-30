@@ -1,0 +1,17 @@
+{
+  "base_images": [
+    "python:3.12-slim-trixie@sha256:2b4f19dae3a777dfc3b76730bda1e82e1f66ab2a2686fa93ca78edbfb4f04ffe",
+    "debian:forky-slim@sha256:4cee6ff3ebc49e32d55a857e25164ef8e5f8fecff2a186c6393f7e8bd8c23b53"
+  ],
+  "dependency_locks_sha256": {
+    "uv-bootstrap-requirements.lock": "be4e7ade23a01fd7f9a8fa998b398e39cea08e5f39b86cdfdc0f4c8175911646",
+    "uv.lock": "bfa2efaaca798a8d0c65a4e15480090c300c7edb9428556725d1c6e343a85814"
+  },
+  "image": "mcp:release-candidate",
+  "image_id": "sha256:fbb3321a6e0e08673c578bd5d12e459cefda551b0e89837a5c2b50f6cb6091e5",
+  "platform": "linux/amd64",
+  "repo_digests": [],
+  "revision": "41034bd9447ac5a53d1a33cb9b39ea7f5117b107",
+  "source_sha": "41034bd9447ac5a53d1a33cb9b39ea7f5117b107",
+  "version": "0.1.5"
+}

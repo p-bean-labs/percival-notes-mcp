@@ -1,0 +1,70 @@
+docker-profile-probe: image=docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c id=sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c
+docker-profile-probe: fixture=<fixture-descartavel> owner=65532:65532
+docker-profile-probe: refusal=missing-bind-source ok
+docker-profile-probe: refusal=no-mount ok
+docker-profile-probe: refusal=readonly-bind ok
+docker-profile-probe: refusal=symlink-path ok
+{
+  "eof_exit_code": 0,
+  "eof_seconds": 0.264,
+  "image": "docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c",
+  "interrupted_write": {
+    "anchor_intact": true,
+    "exit_code": 143,
+    "note_bytes": 900042,
+    "note_state": "complete",
+    "residue": [],
+    "write_completed_before_the_signal": false
+  },
+  "sigint": {
+    "error": "",
+    "escalation": "SIGTERM",
+    "escalation_seconds": 0.032,
+    "exit_code": 130,
+    "oom_killed": false,
+    "seconds": 10.047,
+    "signal": "SIGINT",
+    "still_answering": false,
+    "stopped": false,
+    "stopped_after_escalation": true
+  },
+  "sigterm": {
+    "error": "",
+    "exit_code": 143,
+    "oom_killed": false,
+    "seconds": 0.1,
+    "signal": "SIGTERM",
+    "stopped": true
+  },
+  "startup_seconds": 1.663
+}
+{
+  "capabilities": "none",
+  "environment": [
+    "HOME",
+    "HOSTNAME",
+    "LC_CTYPE",
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED"
+  ],
+  "gid": 65532,
+  "interfaces": [
+    "lo"
+  ],
+  "no_new_privileges": true,
+  "pid1": "docker-init",
+  "root_read_only": true,
+  "tmpfs": [
+    "rw",
+    "nosuid",
+    "nodev",
+    "noexec",
+    "relatime",
+    "size=65536k",
+    "inode64",
+    "huge=advise"
+  ],
+  "uid": 65532
+}
+docker-profile-probe: passed for docker.io/pbeanlabs/percival-notes-mcp:0.1.5@sha256:ed0e0ff2b700254a0764b70e5b2519666417069b9e01de635d05cc1197ef624c
