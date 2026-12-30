@@ -90,6 +90,30 @@ continua pendente.
 
 ## Etapa 1 — Perfil de execução e evidência local
 
+### Execução iniciada em 2026-12-30
+
+Na revisão `c3d52ca20bd226318518d6f9bc34cbc99e8edf6c`, a suíte
+`uv run pytest -q` passou com **114 testes aprovados e 4 skips**. O
+`uv run python tests/smoke_stdio.py` também passou com vault sintético,
+exercitando o processo local, as 12 ferramentas, recurso, prompts,
+escrita e leitura OKF, busca e persistência entre processos. Essas
+provas locais não substituem a qualificação da imagem nem os ensaios
+de backup e restauração com a identidade do contêiner.
+
+O gerenciador Positronic informou o servidor `notes` ativo na revisão
+27, com imagem fixada
+`sha256:409b8d76909ab5d0617aba0e633713b976b27c95b029397df2231e5ccfc18aab`,
+rede `none` e um único bind gravável em `/vault`, descrito pelo
+gerenciador como fixture isolada de qualificação. Nenhum ensaio de
+falha ou restauração foi executado nesse vault. A consulta
+`positronic mcp maintenance capabilities` retornou
+`executor-unavailable`, indicando que a ponte OCI do host configurada
+está indisponível. Restabelecer a ponte e confirmar a receita concedida
+antes de construir a candidata e executar os ensaios de imagem; não há
+evidência nova de lifecycle, recuperação ou rollback. O smoke de release
+ainda precisa ser implementado e validado com a candidata. Os itens da
+etapa permanecem abertos.
+
 - [ ] **Qualificar o perfil direto.** Usar stdio com stdin aberto,
   stdout reservado ao JSON-RPC e diagnósticos sanitizados em stderr.
   Aplicar UID/GID `65532:65532`, um init fornecido pelo runtime, rede
@@ -179,6 +203,20 @@ docker run --pull=never --rm -i --init --network=none --user=65532:65532 \
 
 ## Etapa 2 — Candidata e publicação por tag
 
+### Preparação do GitHub registrada em 2026-12-30
+
+Bill informou que realizou as configurações e checagens do GitHub. As
+capturas em `~/Pictures/Screenshots/` mostram o repositório público
+`p-bean-labs/percival-notes-mcp` e os repository secrets
+`DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` cadastrados. A captura das
+permissões do Actions mostra selecionada a opção que permite todas as
+actions e workflows reutilizáveis, com permissões padrão de leitura para
+conteúdo e pacotes. Os valores dos secrets não são exibidos e não foram
+verificados; seu uso efetivo será comprovado no fluxo da release. As
+capturas tampouco comprovam o acesso de push da sessão do agente, a
+execução do workflow compartilhado ou a configuração do Docker Hub;
+essas verificações continuam pendentes nas etapas correspondentes.
+
 ### 2.1 · Fechar o SHA e preparar o caller
 
 - [ ] Confirmar acesso à origem canônica prevista e alinhar o remote,
@@ -231,9 +269,9 @@ docker run --pull=never --rm -i --init --network=none --user=65532:65532 \
   habilitar a publicação.
 - [ ] Usar **Repository secrets** do Notes para `DOCKERHUB_USERNAME`
   (`pbeanlabs`) e `DOCKERHUB_TOKEN`, com o token compartilhado do
-  padrão AgentMail. O cadastro pode avançar em paralelo à CI.
-  Conferir os nomes e registrar a evidência sem expor
-  valores. A rotação atualiza os repositórios adotantes e a sessão
+  padrão AgentMail. Os nomes cadastrados foram vistos nas capturas de Bill;
+  comprovar seu uso no fluxo sem expor valores. A rotação atualiza os
+  repositórios adotantes e a sessão
   Docker Hub do host Percival, conforme o piloto. O fluxo usa os gates
   automatizados e dispensa environment individual, revisores
   obrigatórios e proteção adicional de `main`.
