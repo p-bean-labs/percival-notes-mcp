@@ -17,6 +17,9 @@ services:
     tty: false
     restart: "no"
     read_only: true
+    # The server makes no outbound request. The network is declared here so
+    # the fixture and the direct recipe state the same posture.
+    network_mode: "none"
     tmpfs:
       - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
     cap_drop: [ALL]

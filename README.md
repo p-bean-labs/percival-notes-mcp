@@ -280,6 +280,16 @@ fixture additionally uses a read-only root, a bounded `/tmp` tmpfs and
 `cap_drop: ALL`; the managed profile applies a read-only root only when the
 server's resource profile asks for it.
 
+Measured on the 2026-12-30 candidate (`sha256:24eef26f…`) with the direct
+recipe: the startup to the `initialize` response took 1.58 s, closing stdin
+exited in 0.21 s with code 0, and SIGTERM stopped the container in 0.09 s
+with exit code 143. **SIGINT does not stop the container**: after 10 s the
+server had stopped answering and the process was still running, and the exit
+only came from escalating to SIGTERM (0.03 s, exit code 130). A manager must
+therefore stop the server with SIGTERM and keep an escalation path. An
+interrupted write never left a partial note: the atomic replacement kept the
+previous content complete and left no residue behind.
+
 ### Build reproducibility
 
 The image is **not byte-reproducible**. Two `docker build --no-cache` runs of
@@ -468,9 +478,28 @@ uv run --directory /path/to/percival-notes-mcp python tests/benchmark_docker_sta
 # Reproducible search comparison (local, outside CI)
 uv run --directory /path/to/percival-notes-mcp python tests/benchmark_search.py --sizes 50 250 1000 5000 --repeats 5
 
+# Release gate of a built image: identity, public contract, effective
+# profile and persistence across a container recreation (no MCP SDK needed)
+bash scripts/docker-release-smoke.sh percival-notes-mcp:docker-test 0.1.5
+
+# Qualification of the direct execution profile: startup, EOF, SIGTERM,
+# SIGINT, an interrupted write and the refusals of the vault
+bash scripts/docker-profile-probe.sh percival-notes-mcp:docker-test
+
+# Rehearsal of the vault: format rules, backup, restore and the A->B->A
+# round trip between two identified images
+bash scripts/docker-vault-rehearsal.sh percival-notes-mcp:docker-test percival-notes-mcp:docker-test
+
 # Run locally
 uv run --directory /path/to/percival-notes-mcp percival-notes-mcp /path/to/my-notes
 ```
+
+The three shell harnesses above speak MCP over stdio with the Python
+standard library (`scripts/notes_container.py`), so they run after a plain
+checkout, without the MCP SDK. Each one prints the image ID of the
+artifact it examines and uses its own disposable vault: the note tree is
+created by the script, owned by the container identity (`65532:65532`) and
+removed with the script. They never touch a real vault.
 
 On a host with the `docker` binary the canonical suite measures
 `114 passed, 4 skipped`; the four skips need the pinned image and disappear

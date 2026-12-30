@@ -112,9 +112,37 @@ está indisponível. Restabelecer a ponte e confirmar a receita concedida
 antes de construir a candidata e executar os ensaios de imagem; não há
 evidência nova de lifecycle, recuperação ou rollback. O smoke de release
 ainda precisa ser implementado e validado com a candidata. Os itens da
-etapa permanecem abertos.
+etapa permanecem abertos nesse ponto; o desfecho está em **Execução
+concluída em 2026-12-30**, abaixo.
 
-- [ ] **Qualificar o perfil direto.** Usar stdio com stdin aberto,
+### Execução concluída em 2026-12-30
+
+Artefato examinado: candidata construída localmente a partir da revisão
+`f64ded4bd95331509b95e5f34d32288e6a4a449f` (árvore commitada), com o
+Dockerfile canônico, `VERSION=0.1.5` e `GIT_SHA` explícitos.
+
+| Campo | Valor |
+| --- | --- |
+| Digest do índice local | `sha256:24eef26f8bc147ccb3ce68a084dd41350c49f8d36143c584a8954cd466a16a4d` |
+| Digest do manifesto `linux/amd64` | `sha256:47c19624b20d1b5f712384e878c382a105088042f2d69c9a80e092300d6e7829` |
+| Digest da configuração | `sha256:ba86ebbe967dfb15570fbe5f8687408fb8fcbff606765d724f6ed14edaf0d60f` |
+| Labels OCI | `version=0.1.5`, `revision=f64ded4bd95331509b95e5f34d32288e6a4a449f` |
+| Imagem A (rollback) | `sha256:409b8d76909ab5d0617aba0e633713b976b27c95b029397df2231e5ccfc18aab` (pin `notes` rev. 27, `db40fbd`) |
+| Suíte canônica | `114 passed, 4 skipped`; com `PERCIVAL_NOTES_TEST_IMAGE` e `NOTES_MCP_TEST_IMAGE`: `118 passed, 0 skipped` |
+| Smoke stdio histórico | passou contra a candidata: `12 tools, resource, prompts, OKF read/write, rg, envelope, traversal, mounted image and host persistence` |
+
+A construção foi direta no Engine da workstation e **não é um recibo de
+build gerenciado**. `positronic mcp maintenance capabilities` continua
+retornando `executor-unavailable`, então a receita `canonical` do executor
+não pôde ser executada: o ciclo gerenciado (build, scan, SBOM, autorização
+e pin) permanece pendente para a etapa 2. A evidência abaixo qualifica o
+**perfil e o artefato**, não a promoção.
+
+O.fixture de ensaio é sintético e descartável: nunca é o vault do pin. Os
+três ensaios novos são reexecutáveis e imprimem o image ID do artefato
+examinado, de modo que a evidência fica ligada ao próprio artefato.
+
+- [x] **Qualificar o perfil direto.** Usar stdio com stdin aberto,
   stdout reservado ao JSON-RPC e diagnósticos sanitizados em stderr.
   Aplicar UID/GID `65532:65532`, um init fornecido pelo runtime, rede
   `none`, raiz somente leitura, tmpfs de 64 MiB em `/tmp` com
@@ -131,7 +159,34 @@ etapa permanecem abertos.
   [Compose](../../docker-compose.yml) ·
   [Testes de lifecycle](../../tests/test_docker_lifecycle.py) ·
   [Contrato de lifecycle](../../README.md#container-lifecycle-contract)
-- [ ] **Provisionar o vault de teste.** Identificar caminho e dono da
+
+  **Evidência (candidata `sha256:24eef26f…`).** `scripts/docker-profile-probe.sh`
+  e `scripts/docker-release-smoke.sh` qualificaram o perfil direto com a
+  receita da etapa. Controles efetivos lidos de dentro do contêiner: UID/GID
+  `65532:65532`, PID 1 `docker-init` (um único init, do runtime), `CapEff=0`,
+  `NoNewPrivs=1`, raiz somente leitura, `/tmp` em tmpfs com
+  `rw,nosuid,nodev,noexec,size=65536k`, apenas `lo` em `/proc/net/dev`,
+  ambiente sem credencial (`HOME`, `HOSTNAME`, `LC_CTYPE`, `PATH`,
+  `PYTHONDONTWRITEBYTECODE`, `PYTHONUNBUFFERED`), nenhum TTY, nenhuma porta
+  publicada, nenhum healthcheck e `/vault` como único mount gravável. O
+  `docker-compose.yml` passou a declarar `network_mode: "none"` e o
+  `scripts/docker-ci-conformance.py` passou a exigir essa declaração.
+
+  Tempos e códigos medidos: startup (spawn até a resposta do `initialize`)
+  **1,58 s**; EOF (stdin fechado) **0,21 s** com código **0**; SIGTERM em
+  repouso **0,09 s** com código **143**; SIGINT em repouso **não para o
+  contêiner** — em 10 s o servidor deixa de responder e o processo fica
+  pendurado, e a saída só vem do escalonamento para SIGTERM (0,03 s, código
+  **130**). Escrita interrompida: a nota em curso nunca ficou parcial
+  (`note_state: complete`, 900 042 bytes, sem resíduo `.notes-*`), a nota
+  vizinha ficou intacta e o código foi **143**.
+
+  **Consequência para o Plano 18:** o prazo de parada precisa ser ancorado
+  em SIGTERM, com escalonamento. SIGINT sozinho deixa o contêiner no ar e
+  não pode ser o sinal de parada do gestor. O harness histórico
+  (`tests/test_docker_lifecycle.py`) foi mantido intacto; os ensaios novos
+  usam contêineres e nomes próprios e encerram sem remoção forçada.
+- [x] **Provisionar o vault de teste.** Identificar caminho e dono da
   fixture antes de montá-la. Usar uma raiz sintética vazia, gravável por
   `65532:65532` ou ACL equivalente. Exercitar uma origem de bind
   inexistente (recusa do Engine), o startup sem mount em `/vault`,
@@ -143,7 +198,21 @@ etapa permanecem abertos.
   provisiona a raiz dedicada e a configuração guiada pode selecionar
   uma raiz existente previamente validada.
   [Testes de entrypoint](../../tests/test_docker_entrypoint.py)
-- [ ] **Preservar formato e dados.** Verificar leitura de conteúdo
+
+  **Evidência (candidata `sha256:24eef26f…`).** `scripts/docker-profile-probe.sh`
+  montou uma raiz sintética descartável, registrou o caminho e o dono antes
+  de montá-la (`owner=65532:65532`) e exercitou as quatro recusas, todas
+  com stdout vazio e diagnóstico em stderr: origem de bind inexistente
+  recusada pelo Engine (`does not exist`), ausência do mount em `/vault`
+  recusada pelo entrypoint (`must be a mounted directory`), bind somente
+  leitura recusado (`not readable and writable`) e caminho interno que é um
+  link recusado (`must be a mounted directory`). O caso do link usa o
+  override `PERCIVAL_NOTES_VAULT_PATH` apontando para o link **dentro** da
+  fixture, porque um link na origem do bind seria resolvido pelo Engine.
+  O caminho de montagem precisa ser atravessável pela identidade do
+  contêiner: o diretório da fixture recebe modo `0755` e a posse do vault
+  fica com `65532:65532`.
+- [x] **Preservar formato e dados.** Verificar leitura de conteúdo
   legado sem reescrita, `type` obrigatório em escritas de conceitos
   e as regras de `index.md` e `log.md`. Reusar as regressões de
   contenção de caminhos, permissões e atomicidade. Ensaiar backup e
@@ -159,7 +228,31 @@ etapa permanecem abertos.
   [OKF e legado](../../README.md#okf-v02-and-migration) ·
   [Backup e restauração](../../README.md#vault-backup-and-restore) ·
   [Testes de restauração](../../tests/test_vault_backup_restore.py)
-- [ ] **Preparar o smoke de release.** Implementar
+
+  **Evidência (candidata `sha256:24eef26f…`).** `scripts/docker-vault-rehearsal.sh`
+  ensaiou o conjunto com uma fixture de pelo menos uma nota. Uma nota legada
+  (frontmatter sem `type`) foi plantada direto no vault e lida pelo MCP:
+  conteúdo, sha256 e mtime idênticos antes e depois, sem reescrita. A escrita
+  de um conceito sem `type` foi recusada e **não criou arquivo**; `index.md`
+  e `log.md` recusaram frontmatter e o `index.md` da raiz aceitou apenas
+  `okf_version: "0.2"`. Backup com `--dest` para um diretório exclusivo do
+  ensaio: arquivo com 5 notas, manifesto com dono `65532:65532` e modo
+  `600`. Restauração em destino separado e vazio, como root: checksum do
+  arquivo conferido, `content_failures=0`, `owner_failures=0`, nota
+  restaurada com uid/gid `65532:65532`, modo `600` e sha256 idêntico ao
+  original, `read-after-restore ok`. O vault restaurado foi lido e escrito
+  pelo MCP como `65532:65532`. O A→B→A usou as imagens identificadas
+  `sha256:409b8d76…` (A, pin vigente) e `sha256:24eef26f…` (B, candidata),
+  um processo por vez sobre o mesmo bind: A escreveu, B leu e escreveu, A
+  leu as duas e a nota legada sobreviveu ao ciclo.
+
+  **Retorno:** o procedimento de backup e restauração preserva conteúdo,
+  dono e modo, e o vault restaurado é utilizável pela identidade do
+  servidor. A restauração **não é necessária** para o caminho normal: o
+  vault permanece íntegro entre processos e entre as duas imagens, sem
+  restauração. O resultado deve ser reencaminhado ao Plano 18 para a prova
+  pelo gestor.
+- [x] **Preparar o smoke de release.** Implementar
   `scripts/docker-release-smoke.sh IMAGE VERSION` a partir da
   conformance e das asserções do smoke stdio existentes. O smoke atual
   importa o SDK MCP no host, usa o UID/GID do runner no teste com bind
@@ -186,12 +279,43 @@ etapa permanecem abertos.
   [Conformance Docker](../../scripts/docker-ci-conformance.py) ·
   [Smoke stdio existente](../../tests/smoke_stdio.py)
 
+  **Evidência (candidata `sha256:24eef26f…`).** `scripts/docker-release-smoke.sh`
+  foi implementado com a interface `bash scripts/docker-release-smoke.sh
+  IMAGE VERSION`, a mesma que o workflow compartilhado
+  `publish-mcp-dockerhub.yml` já chama, e com o `scripts/notes_container.py`
+  como sondagem de protocolo em Python padrão (sem SDK MCP, para rodar
+  depois de um checkout simples). O smoke confere: identidade da imagem
+  (label OCI `version`, usuário `65532:65532`, sem portas, sem healthcheck,
+  sem TTY) e recusa de argumento (`--version`); configuração declarada do
+  contêiner (rede `none`, raiz somente leitura, `cap_drop: ALL`,
+  `no-new-privileges`, tmpfs de 64 MiB, um init do runtime, `/vault` como
+  único mount gravável); controles efetivos lidos de dentro do contêiner;
+  `initialize` com `serverInfo.version` igual à versão passada; as 12
+  ferramentas com nome, propriedades, tipos e obrigatoriedade do schema;
+  o recurso `notes://guide/okf-v0.2` e os prompts `notes_create_concept` e
+  `notes_research_and_link`; `notes_get_stats` com `total_notes: 0`; escrita
+  OKF sintética; leitura com o envelope `Source:` e
+  `<<<BEGIN_UNTRUSTED_NOTE_CONTENT>>>`; busca literal de um termo do corpo
+  com `in_markdown=true` (e o mesmo termo **sem** `in_markdown` não acha o
+  corpo); recriação do contêiner com o mesmo bind com o conteúdo, o dono
+  `65532:65532` e o modo `0600` preservados; EOF com código de saída `0` e
+  stdout exclusivamente JSON-RPC. Passou contra a candidata; o mesmo smoke
+  contra a imagem A passa sem alteração.
+
 ### Receita direta candidata
 
 `NOTES_FIXTURE` aponta para um diretório absoluto descartável, já
 preparado para o UID/GID do contêiner. `NOTES_IMAGE` identifica a imagem
 já disponível no Engine. Registrar a receita efetiva e os resultados da
 qualificação na ficha.
+
+A receita está implementada e reexecutável em
+`scripts/docker-profile-probe.sh` (perfil, lifecycle e recusas),
+`scripts/docker-release-smoke.sh` (portão de release) e
+`scripts/docker-vault-rehearsal.sh` (formato, backup, restauração e
+A→B→A), todos apoiados pelo `scripts/notes_container.py`. Cada ensaio
+imprime o image ID do artefato examinado e usa uma fixture descartável
+própria.
 
 ```sh
 docker run --pull=never --rm -i --init --network=none --user=65532:65532 \

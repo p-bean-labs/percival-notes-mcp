@@ -79,6 +79,7 @@ def main() -> int:
             or service.get("tty", False) is not False
             or service.get("ports")
             or service.get("restart") not in (None, "no")
+            or service.get("network_mode") != "none"
             or (healthcheck and healthcheck.get("disable") is not True)
         ):
             print(
